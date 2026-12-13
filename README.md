@@ -1,30 +1,43 @@
-# Mukanda (site estático, grátis e sem espera)
+# Mukanda — versão de trabalho Ultra
 
-Só programação pura: HTML, CSS e JavaScript. Sem servidor, sem base de dados, sem chaves e sem variáveis no Render. Tudo corre no telemóvel de quem usa.
+Site estático (HTML, CSS e JavaScript) para preparar CVs, cartas, documentos, capas escolares, recibos/orçamentos, fotografias e cálculos salariais no navegador.
 
-## Publicar no Render (Static Site)
-1. Envie esta pasta para um repositório no GitHub.
-2. Na Render: New > Static Site > escolha o repositório. Build Command vazio. Publish Directory: `public`.
+## Publicação
+1. Envia a pasta para o repositório GitHub.
+2. No Render, usa Static Site e `public` como Publish Directory.
+3. Mantém o domínio e os ficheiros de verificação Google existentes.
 
-## O que tem
-- **CV e carta** (PT/EN), **requerimentos e documentos**, **capa de trabalho escolar**, **recibos, orçamentos e faturas proforma**.
-- **Fotos**: foto tipo passe numa folha A4 pronta a imprimir (3×4, 3,5×4,5, 4×4, 4×6 cm), várias fotos num só PDF, e reduzir uma foto até ao limite em KB do portal (grátis).
-- **Salário líquido e recibo de vencimento**: INSS e IRT pela tabela da Lei n.º 14/25 (2026). A tabela está em `public/config.js` (`IRT_TAB`): se a lei mudar, edite só ali (e o ano).
-- 6 páginas de conteúdo para o Google (`curriculo-angola.html`, `salario-liquido-angola.html`, etc.), todas no `sitemap.xml`.
-- Funciona sem internet depois da primeira visita (`sw.js`).
+## Melhorias desta versão
+- Programa de parceria com comissão de 15% sobre vendas atribuídas, pagas e confirmadas.
+- Simulador de comissão e gerador de links individuais na página `parcerias.html`.
+- Atribuição de parceiro por link `?parceiro=nome-do-parceiro`, com retenção até 90 dias no navegador. O pedido só recebe o parceiro se houver visita registada com o mesmo slug e a mesma referência Mukanda.
+- Registo de visitas e parceiro nos pedidos, quando a integração Apps Script estiver configurada.
+- Folha de comissões calculada apenas após confirmação manual de pagamento.
+- Painel privado do responsável com totais por parceiro, comissão de 15%, receita bruta Mukanda de 85%, pendentes e resumo diário; acesso limitado à conta Google autorizada.
+- Lista de parceiros autorizados no Apps Script; slugs fora da lista não geram atribuição de comissão.
+- Página de privacidade e utilização.
+- Service worker actualizado para as novas páginas e fallback offline mais seguro.
+- Remoção de dados bancários e contacto pessoal do ficheiro público `config.js`.
 
-## Configurar
-1. `public/config.js`: preços, banco, NIB, titular, WhatsApp.
-2. Códigos de acesso: abra `gerar-codigos.html` no navegador, gere códigos, cole os hashes em `codigos` no `config.js` e venda os códigos.
-3. Se mudar o endereço do site, troque `ss-7uzy.onrender.com` em `public/index.html`, `robots.txt`, `sitemap.xml` e nas páginas `.html`.
+## Configuração antes de aceitar pagamentos
+`public/config.js` mantém `gestaoUrl` vazio até o painel privado ser implementado e autorizado. O pequeno link «CV» só aparece depois de configurar esse endereço.
 
-## Limite de qualquer site estático
-O pagamento (modo `honra`) é por confiança: o "Já paguei" não é verificado por um servidor, e quem souber mexer no navegador consegue contornar. Os códigos longos protegem só o modo `codigo`. Para verificação a sério seria preciso um servidor.
+`public/config.js` mantém `nib`, `iban`, `titular` e `whatsapp` vazios por segurança. Só os preencher depois de confirmar autorização do titular e de escolher um contacto comercial. `verificadorUrl` também está vazio até a integração ser implementada.
 
-## Sugestão
-Descarregue `jspdf.umd.min.js` (versão 2.5.1) para a pasta `public` e aponte o `index.html` para ele: assim o site não depende de nenhum serviço externo.
+**Não anunciar pagamentos activos enquanto os dados de recebimento e o endpoint não estiverem configurados e testados.** O modo actual não confirma transferências automaticamente.
+
+## Preços
+Os preços da versão base foram preservados. Revê cada preço antes de publicar.
+
+## Limitações técnicas conhecidas
+- O site é estático; o utilizador pode manipular código no navegador. A validação de códigos no cliente não é um sistema de pagamento seguro.
+- A folha Apps Script é um registo e não uma integração bancária.
+- O serviço PDF depende do jsPDF carregado de CDN; o site tenta carregar duas fontes.
+- OCR/importação automática de CV por fotografia ainda não está implementada.
 
 
-## Catálogo de documentos atualizado
+### Origem declarada e comissão de parceiros
+No formulário de pagamento existe uma pergunta opcional sobre onde o cliente conheceu o Mukanda. A resposta fica guardada como «Origem declarada» e ajuda a comparar canais. Não é prova suficiente para pagar comissão: os 15% são calculados apenas a partir do código do parceiro presente no link exclusivo e em pedidos com estado CONFIRMADO. Os portais listados no seletor são opções de origem, não parcerias já aprovadas.
 
-A área de documentos inclui modelos para requerimentos, declarações pessoais, demissão, candidatura, dispensa/licença, reclamações, declaração de honra, recibos simples, arrendamento (modelo informativo), estágio, férias, justificação de faltas, transferência escolar, pedidos de histórico/certificado, segunda via, residência pessoal, autorização simples, entrega/recepção e propostas de prestação de serviços. Os campos obrigatórios são assinalados e validados antes da pré-visualização. Modelos com efeitos jurídicos devem ser revistos pela entidade competente ou por profissional habilitado antes de serem assinados.
+
+A integração requer duas implementações Web separadas do mesmo Apps Script: uma pública (executar como proprietário, acesso para qualquer pessoa) para registos de visitas/pagamentos e outra privada (executar como utilizador que acede, acesso apenas ao responsável) para o painel. O painel privado é servido pelo Apps Script, não por uma palavra escondida no site. O link discreto não substitui a segurança: configurar o email autorizado e publicar a aplicação web com acesso «apenas eu» é obrigatório. As empresas recebem apenas a página pública de parcerias e os seus links individuais, nunca o painel do responsável.

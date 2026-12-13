@@ -23,7 +23,9 @@
 *{box-sizing:border-box}
 body{margin:0;font:16px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
 header{background:var(--ink);color:#fff;padding:32px 20px 28px;border-bottom:6px solid var(--red)}
-header div{max-width:680px;margin:auto}
+header div{max-width:680px;margin:auto;position:relative}
+#gestaoLink{position:absolute;right:0;top:0;color:#d8d3c8;text-decoration:none;font-size:.68rem;letter-spacing:.08em;border:1px solid #514c45;border-radius:4px;padding:3px 7px;opacity:.72}
+#gestaoLink:hover,#gestaoLink:focus{opacity:1;color:#fff;border-color:#e0a100}
 .brand{display:flex;align-items:center;gap:14px;color:#fff;text-decoration:none}
 h1{font:700 clamp(2.4rem,9vw,3.4rem)/1 Georgia,serif;margin:0;letter-spacing:-.03em}
 header p{margin:16px 0 0;color:#e8e4da;max-width:34ch}
@@ -105,7 +107,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 </head>
 <body>
 <div id="splash" aria-hidden="true"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#b3141f"/><path d="M16 11H40L50 21V53H16Z" fill="#fff"/><path d="M40 11V21H50Z" fill="#e0a100"/><path d="M23 45V28L32 38L41 28V45" fill="none" stroke="#141414" stroke-width="4.6" stroke-linejoin="miter"/></svg><b>Mukanda</b><i></i></div>
-<header><div><a class="brand" href="#inicio" aria-label="Mukanda – início"><svg viewBox="0 0 64 64" width="60" height="60" aria-hidden="true"><rect width="64" height="64" rx="14" style="fill:var(--red)"/><path d="M16 11H40L50 21V53H16Z" fill="#fff"/><path d="M40 11V21H50Z" fill="#e0a100"/><path d="M23 45V28L32 38L41 28V45" fill="none" stroke="#141414" stroke-width="4.6" stroke-linejoin="miter" stroke-linecap="butt"/></svg><h1>Mukanda<small id="sub"></small></h1></a><p id="lema"></p><i></i></div></header>
+<header><div><a class="brand" href="#inicio" aria-label="Mukanda – início"><svg viewBox="0 0 64 64" width="60" height="60" aria-hidden="true"><rect width="64" height="64" rx="14" style="fill:var(--red)"/><path d="M16 11H40L50 21V53H16Z" fill="#fff"/><path d="M40 11V21H50Z" fill="#e0a100"/><path d="M23 45V28L32 38L41 28V45" fill="none" stroke="#141414" stroke-width="4.6" stroke-linejoin="miter" stroke-linecap="butt"/></svg><h1>Mukanda<small id="sub"></small></h1></a><a id="gestaoLink" class="hide" href="#" target="_blank" rel="noopener" aria-label="Área reservada do responsável">CV</a><p id="lema"></p><i></i></div></header>
 <noscript><p style="padding:20px;max-width:680px;margin:auto">O Mukanda precisa de JavaScript ativado para criar os teus documentos em PDF.</p></noscript>
 <main>
 <a class="voltar hide" id="voltar" href="#inicio">← Voltar ao início</a>
@@ -271,6 +273,11 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <details id="difv" class="hide"><summary style="cursor:pointer;font-weight:600;margin:10px 0">Ver a diferença entre grátis e pago</summary><img id="difimg" alt="Comparação entre a versão grátis e a paga" style="width:100%;border:1px solid var(--line);border-radius:6px"></details>
 <label for="pcomp" id="lpcomp" class="hide">Anexa o comprovativo (foto ou PDF)</label><input id="pcomp" class="hide" type="file" accept="image/*,application/pdf">
 <label for="pnome" id="lpnome" class="hide">O teu nome (para identificar o pagamento)</label><input id="pnome" class="hide" autocomplete="name">
+<div id="origemWrap" class="hide" style="margin:8px 0">
+<label for="origem">Onde conheceste o Mukanda? (opcional)</label>
+<select id="origem"><option value="">Escolhe uma opção</option><option value="jobartis">Jobartis</option><option value="angoemprego">AngoEmprego</option><option value="angola-emprego">Angola Emprego</option><option value="kambawork">KambaWork</option><option value="vagas-ao">Vagas.AO</option><option value="apej">APEJ</option><option value="empregos-yoyota">Empregos Yoyota</option><option value="portal-carreiras">Portal Carreiras</option><option value="bue-empregos">Bué de Empregos</option><option value="google">Google</option><option value="redes-sociais">Redes sociais</option><option value="whatsapp">WhatsApp / indicação</option><option value="outro">Outro / Não me lembro</option></select>
+<p style="font-size:.78rem;margin:4px 0;color:var(--muted)">Esta resposta ajuda-nos a conhecer a origem dos clientes. A comissão dos parceiros é calculada apenas quando a compra fica associada ao link exclusivo do parceiro e o pagamento é confirmado.</p>
+</div>
 <div id="dadosTransacao" class="hide">
 <label for="pref">Referência ou número da transação</label><input id="pref" autocomplete="off" maxlength="80" placeholder="Referência que aparece no comprovativo">
 <label for="pdata">Data do pagamento</label><input id="pdata" type="date">
@@ -286,11 +293,12 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <div id="msg" role="status"></div>
 <a class="wa" id="wa" href="#" target="_blank" rel="noopener">Partilhar o Mukanda no WhatsApp</a>
 </main>
-<footer><p style="margin:0 0 10px"><a href="curriculo-angola.html">Como fazer um currículo</a> · <a href="requerimento-angola.html">Modelos de requerimento</a> · <a href="capa-trabalho-escolar.html">Capa de trabalho</a> · <a href="recibo-orcamento-angola.html">Recibos e orçamentos</a> · <a href="foto-tipo-passe.html">Foto tipo passe</a> · <a href="salario-liquido-angola.html">Salário líquido e IRT</a></p>Mukanda · Os dados dos teus documentos ficam no teu telemóvel. Para pedidos Premium, guardamos apenas os dados mínimos de pagamento e o código de verificação do ficheiro, para detetar repetições.</footer>
+<footer><p style="margin:0 0 10px"><a href="curriculo-angola.html">Como fazer um currículo</a> · <a href="requerimento-angola.html">Modelos de requerimento</a> · <a href="capa-trabalho-escolar.html">Capa de trabalho</a> · <a href="recibo-orcamento-angola.html">Recibos e orçamentos</a> · <a href="foto-tipo-passe.html">Foto tipo passe</a> · <a href="salario-liquido-angola.html">Salário líquido e IRT</a></p><p style="margin:0 0 10px"><a href="parcerias.html">Parcerias Mukanda</a> · <a href="privacidade.html">Privacidade e utilização</a></p>Mukanda · Os documentos são preparados no teu aparelho. Se enviares um pedido de validação de pagamento, são partilhados apenas os dados necessários à análise descritos na política de privacidade. Um comprovativo enviado não significa que o pagamento foi confirmado.</footer>
 
 <script src="config.js"></script>
 <script>
 var SITE_URL = location.origin;
+(function(){var a=document.getElementById('gestaoLink');if(a&&PAGAMENTO.gestaoUrl){a.href=PAGAMENTO.gestaoUrl+(PAGAMENTO.gestaoUrl.indexOf('?')>-1?'&':'?')+'acao=gestao';a.classList.remove('hide')}})();
 var $ = function(i){return document.getElementById(i)}, v = function(i){return ($(i).value||'').trim()};
 var EXP=[['cargo','Cargo'],['emp','Empresa'],['per','Período (ex: 2021–2023)'],['desc','O que fazias',1]];
 var EDU=[['curso','Curso ou formação'],['inst','Instituição'],['ano','Ano']];
@@ -430,14 +438,29 @@ var MODOENT='download';if(navigator.share)$('pshare').classList.remove('hide');
 $('pshare').onclick=async function(){MODOENT='share';try{await $('pdown').onclick()}finally{MODOENT='download'}};
 function txtPrev(){if(MODO==='honra'){$('prev').querySelector('p').innerHTML='Vê se está bom. <strong>'+(cred()>0?'Este PDF vai sem marca e com o design completo.':'A versão grátis leva a marca do Mukanda no rodapé. A paga vem sem marca e com decoração extra.')+'</strong> Para mudar algo, toca em Alterar, ajusta e vê de novo.';return}if(MODO==='livre')return;$('prev').querySelector('p').innerHTML='Vê se está bom. <strong>'+(gratisLivre()?'O teu primeiro documento é grátis!':'Só pagas se gostares.')+'</strong> Para mudar algo, toca em Alterar, ajusta e vê de novo.'}
 function precoDe(k){return (PAGAMENTO.precos&&PAGAMENTO.precos[k])||PAGAMENTO.preco}function precoAtual(){if(cur==='documentos'&&PAGAMENTO.precosDoc){var t=$('dtipo')&&$('dtipo').value;if(t&&PAGAMENTO.precosDoc[t])return PAGAMENTO.precosDoc[t]}return precoDe(cur)}
-function precoCartao(k){if(k==='documentos'&&PAGAMENTO.precosDoc){var m=Infinity,all=Object.keys(PAGAMENTO.precosDoc).map(function(x){return PAGAMENTO.precosDoc[x]}).concat([precoDe('documentos')]);all.forEach(function(s){var n=parseInt(s,10);if(n<m)m=n});return 'desde '+m+' Kz'}return precoDe(k)}var PARC=(function(){var s='';try{var q=new URLSearchParams(location.search);s=(q.get('parceiro')||'').replace(/[^\w \u00C0-\u00FF.'-]/g,'').trim().slice(0,30);if(s)localStorage.setItem('mk_parc',s);else s=localStorage.getItem('mk_parc')||''}catch(e){}return s})();
+function precoCartao(k){if(k==='documentos'&&PAGAMENTO.precosDoc){var m=Infinity,all=Object.keys(PAGAMENTO.precosDoc).map(function(x){return PAGAMENTO.precosDoc[x]}).concat([precoDe('documentos')]);all.forEach(function(s){var n=parseInt(s,10);if(n<m)m=n});return 'desde '+m+' Kz'}return precoDe(k)}var PARC=(function(){
+ var s='',now=Date.now(),stored='',savedAt=0;
+ try{
+  var q=new URLSearchParams(location.search),incoming=(q.get('parceiro')||'').toLowerCase();
+  if(/^[a-z0-9][a-z0-9-]{1,39}$/.test(incoming)){
+   s=incoming;stored=localStorage.getItem('mk_parc')||'';savedAt=+(localStorage.getItem('mk_parc_at')||0);
+   if(!stored||!savedAt||now-savedAt>90*86400000){localStorage.setItem('mk_parc',s);localStorage.setItem('mk_parc_at',String(now));}
+   else s=stored;
+  }else{
+   stored=localStorage.getItem('mk_parc')||'';savedAt=+(localStorage.getItem('mk_parc_at')||0);
+   if(stored&&/^[a-z0-9][a-z0-9-]{1,39}$/.test(stored)&&savedAt&&now-savedAt<=90*86400000)s=stored;
+   else{localStorage.removeItem('mk_parc');localStorage.removeItem('mk_parc_at');}
+  }
+ }catch(e){}
+ return s;
+})();
 var BALCAO=false;try{BALCAO=new URLSearchParams(location.search).has('balcao')}catch(e){}
 function CS(){return BALCAO?sessionStorage:localStorage}
 function ST(){try{return(!BALCAO&&localStorage.getItem('mk_guardar')==='1')?localStorage:sessionStorage}catch(e){return sessionStorage}}
 function cred(){try{return +CS().getItem('mk_cred_'+cur)||0}catch(e){return 0}}function setCred(n){try{CS().setItem('mk_cred_'+cur,String(n))}catch(e){}}var REF=(function(){var r='';try{r=sessionStorage.getItem('mk_ref')||''}catch(e){}if(!r){r='MK-'+Math.floor(1000+Math.random()*9000);try{sessionStorage.setItem('mk_ref',r)}catch(e){}}return r})();var ULTIMO='';var MODO=PAGAMENTO.modo||(PAGAMENTO.obrigatorio?'codigo':'livre');var AV=/FBAN|FBAV|FB_IAB|Instagram|TikTok|musical_ly|Snapchat|Line\//i.test(navigator.userAgent)?' Se não descarregou, abre o site no Chrome (menu ⋮ > Abrir no navegador).':'';var pago=false,apoio=false,cur='inicio',emPrev=false,PEND=null;function sync(){$('pagar').classList.toggle('hide',!emPrev||(pago&&!apoio))}function pintar(ok){pago=ok;sync()}
-(function(){var P=PAGAMENTO;if(MODO==='honra'){$('pagp').innerHTML='O PDF grátis leva a marca do Mukanda no rodapé. Para o PDF <strong>sem marca</strong>: preço <strong id="preco"></strong> (2 documentos por pagamento). 1) Faz a transferência e escreve a referência <strong id="ref"></strong> na descrição. 2) Escreve o teu nome. '+(P.exigirComprovativo?'3) Indica a referência, a data e o valor, anexa o comprovativo e envia para análise.':'3) Toca em "Já paguei" e envia o comprovativo por WhatsApp.')+'';$('ref').textContent=REF;$('pagar').querySelector('legend').textContent='PDF sem marca';$('lpnome').classList.remove('hide');if(P.exigirComprovativo){$('lpcomp').classList.remove('hide');$('pcomp').classList.remove('hide')}$('difv').classList.remove('hide');$('difv').addEventListener('toggle',function(){if(this.open&&!$('difimg').getAttribute('src'))$('difimg').src='comparacao.jpg'});$('pnome').classList.remove('hide');$('dadosTransacao').classList.remove('hide');$('aviso2').classList.remove('hide');document.querySelector('label[for=cod]').textContent='Tens um código pré-pago (de um agente ou do balcão)?';$('jpago').classList.remove('hide')}if(MODO==='livre'){$('pagp').innerHTML='Gostaste? Ajuda o Mukanda a crescer com <strong id="preco"></strong> por transferência e envia o comprovativo por WhatsApp. Obrigado!';$('pagar').querySelector('legend').textContent='Ajuda o Mukanda';$('cod').parentNode.style.display='none';document.querySelector('label[for=cod]').style.display='none';$('prev').querySelector('p').innerHTML='Vê se está bom e descarrega o teu PDF. Para mudar algo, toca em Alterar, ajusta e vê de novo.'}$('preco').textContent=P.preco;var d=$('dados');
+(function(){var P=PAGAMENTO;if(MODO==='honra'){$('pagp').innerHTML='O PDF grátis leva a marca do Mukanda no rodapé. Para o PDF <strong>sem marca</strong>: preço <strong id="preco"></strong> (2 documentos por pagamento). 1) Faz a transferência e escreve a referência <strong id="ref"></strong> na descrição. 2) Escreve o teu nome. '+(P.exigirComprovativo?'3) Indica a referência, a data e o valor, anexa o comprovativo e envia para análise.':'3) Toca em "Já paguei" e envia o comprovativo por WhatsApp.')+'';$('ref').textContent=REF;$('pagar').querySelector('legend').textContent='PDF sem marca';$('lpnome').classList.remove('hide');if(P.exigirComprovativo){$('lpcomp').classList.remove('hide');$('pcomp').classList.remove('hide')}$('difv').classList.remove('hide');$('difv').addEventListener('toggle',function(){if(this.open&&!$('difimg').getAttribute('src'))$('difimg').src='comparacao.jpg'});$('pnome').classList.remove('hide');$('origemWrap').classList.remove('hide');$('dadosTransacao').classList.remove('hide');$('aviso2').classList.remove('hide');document.querySelector('label[for=cod]').textContent='Tens um código pré-pago (de um agente ou do balcão)?';$('jpago').classList.remove('hide')}if(MODO==='livre'){$('pagp').innerHTML='Gostaste? Ajuda o Mukanda a crescer com <strong id="preco"></strong> por transferência e envia o comprovativo por WhatsApp. Obrigado!';$('pagar').querySelector('legend').textContent='Ajuda o Mukanda';$('cod').parentNode.style.display='none';document.querySelector('label[for=cod]').style.display='none';$('prev').querySelector('p').innerHTML='Vê se está bom e descarrega o teu PDF. Para mudar algo, toca em Alterar, ajusta e vê de novo.'}$('preco').textContent=P.preco;var d=$('dados');
  if(P.nib||P.iban){d.innerHTML='';[['Banco',P.banco],['NIB',P.nib],['IBAN',P.iban],['Titular',P.titular]].forEach(function(x){if(x[1]){var p=document.createElement('p');p.style.margin='2px 0';p.textContent=x[0]+': '+x[1];d.appendChild(p)}});if(P.nib){var cb=document.createElement('button');cb.type='button';cb.className='add';cb.style.margin='6px 0';cb.textContent='Copiar NIB';cb.onclick=function(){var ok=function(){$('msg').textContent='NIB copiado.'};try{navigator.clipboard.writeText(P.nib).then(ok,function(){})}catch(e){var t=document.createElement('textarea');t.value=P.nib;document.body.appendChild(t);t.select();try{document.execCommand('copy');ok()}catch(_){}t.remove()}};d.appendChild(cb)}}
- else d.textContent='Dados de pagamento por configurar.';
+ else{d.textContent='Pagamentos temporariamente indisponíveis: os dados de recebimento ainda não foram configurados pelo responsável.';$('jpago').disabled=true;$('jpago').textContent='Pagamentos indisponíveis';}
  $('compv').href=P.whatsapp?'https://wa.me/'+P.whatsapp+'?text='+encodeURIComponent('Olá! Paguei o Mukanda. Segue o comprovativo.'):'#';
  if(!P.whatsapp)$('compv').classList.add('hide')})();
 $('vcod').onclick=async function(){var c=v('cod').toUpperCase();if(!c)return;
@@ -693,6 +716,17 @@ function enviarRegistoPagamento(dados,cb){var base=PAGAMENTO.verificadorUrl;if(!
  window[nome]=function(res){if(feito)return;feito=true;try{delete window[nome]}catch(e){window[nome]=undefined}script.remove();cb(res)};
  var q=new URLSearchParams(dados);q.set('callback',nome);script.src=base+(base.indexOf('?')>-1?'&':'?')+q.toString();script.onerror=function(){if(feito)return;feito=true;try{delete window[nome]}catch(e){}script.remove();cb({ok:false,network:true})};
  document.head.appendChild(script);setTimeout(function(){if(feito)return;feito=true;try{delete window[nome]}catch(e){}script.remove();cb({ok:false,timeout:true})},20000);}
+
+function registarVisitaParceiro(){
+ if(!PARC||!PAGAMENTO.verificadorUrl)return;
+ var cbn='mkvisit_'+Date.now()+'_'+Math.floor(Math.random()*100000),sc=document.createElement('script'),done=false;
+ window[cbn]=function(res){if(done)return;done=true;try{delete window[cbn]}catch(e){}sc.remove();if(res&&res.ok){try{sessionStorage.setItem('mk_visit_'+PARC,'1')}catch(e){}}};
+ var q=new URLSearchParams({acao:'visita',parceiro:PARC,referencia:REF,pagina:location.pathname});
+ sc.src=PAGAMENTO.verificadorUrl+(PAGAMENTO.verificadorUrl.indexOf('?')>-1?'&':'?')+q.toString()+'&callback='+cbn;
+ sc.onerror=function(){if(done)return;done=true;try{delete window[cbn]}catch(e){}sc.remove()};
+ document.head.appendChild(sc);
+}
+try{if(PARC&&sessionStorage.getItem('mk_visit_'+PARC)!=='1')registarVisitaParceiro()}catch(e){registarVisitaParceiro()}
 $('pnome').addEventListener('input',atualizaWa);$('dtipo').addEventListener('change',function(){if($('preco'))$('preco').textContent=precoAtual();atualizaWa()});
 $('jpago').onclick=async function(){
  if(!v('pnome')){$('msg').textContent='Escreve o teu nome.';$('pnome').focus();return}
@@ -703,7 +737,7 @@ $('jpago').onclick=async function(){
  var prova=await provaOK();if(typeof prova==='string'){$('msg').textContent=prova;return}
  var dt=new Date($('pdata').value+'T00:00:00');if(isNaN(dt.getTime())||dt.getTime()>Date.now()+86400000){$('msg').textContent='A data do pagamento não é válida.';return}
  $('jpago').disabled=true;$('jpago').textContent='A analisar e a registar…';
- var payload={nome:v('pnome').slice(0,80),referencia:v('pref').trim().slice(0,80),data:$('pdata').value,valor:valor,preco:esperado,hash:prova.hash,servico:cur,tipo:($('dtipo')&&$('dtipo').value)||'',refMukanda:REF};
+ var payload={nome:v('pnome').slice(0,80),referencia:v('pref').trim().slice(0,80),data:$('pdata').value,valor:valor,preco:esperado,hash:prova.hash,servico:cur,tipo:($('dtipo')&&$('dtipo').value)||'',refMukanda:REF,parceiro:PARC,origem:($('origem')&&$('origem').value)||''};
  enviarRegistoPagamento(payload,function(res){$('jpago').disabled=false;$('jpago').textContent='Enviar para análise';
   if(res&&res.ok&&res.status==='duplicate'){$('msg').textContent='Este comprovativo ou esta referência já foi apresentado. Não foi criado outro pedido.';return}
   if(res&&res.ok&&res.status==='pending'){$('msg').textContent='Pedido registado com sucesso. A análise automática não encontrou uma repetição, mas o pagamento ainda não está confirmado. Guarda esta referência: '+res.ticket+'. Podes continuar a usar a versão grátis; o Premium será liberado após confirmação.';try{localStorage.setItem('mk_ticket_'+res.ticket,JSON.stringify(payload))}catch(e){}return}
