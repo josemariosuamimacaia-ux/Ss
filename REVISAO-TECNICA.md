@@ -57,3 +57,12 @@
 - O painel e a integração ainda precisam de ativação e teste no Google Apps Script e no Render; a verificação local não confirma o comportamento real da conta Google.
 - Adicionada lista de slugs autorizados (`definirParceirosAprovados`) para impedir que nomes de parceiros não aprovados sejam contabilizados.
 - Atribuição de comissão reforçada: slug aprovado + visita registada com a mesma referência Mukanda + pedido confirmado. Visitas repetidas com o mesmo parceiro/referência são deduplicadas.
+
+
+## Actualização do painel de validação (18/12/2026)
+- O formulário pede nome de quem pagou, telefone opcional, referência, valor, data e hora declaradas no comprovativo.
+- O servidor regista a hora de recepção e compara a data/hora declaradas com a hora actual de `Africa/Luanda`, rejeitando valores futuros.
+- O painel privado apresenta a lista de pedidos com nome, contacto, data/hora declaradas, recepção, origem, parceiro/cliente próprio, referência e estado.
+- A comissão de 15% é atribuída apenas a pedidos confirmados que tenham parceiro validamente associado.
+- Limitação: o ficheiro do comprovativo não é enviado ao servidor; apenas o hash SHA-256 é guardado. O nome e a data/hora são preenchidos pelo cliente, não extraídos automaticamente da imagem. A confirmação bancária continua manual.
+- Activação continua necessária: configurar e implementar o Apps Script público e privado e preencher `verificadorUrl` e `gestaoUrl` em `public/config.js`. O ZIP não significa que o site publicado já esteja actualizado.

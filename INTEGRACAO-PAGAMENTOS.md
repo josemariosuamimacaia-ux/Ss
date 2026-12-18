@@ -2,12 +2,14 @@
 
 ## O que esta integração faz
 - Regista pedidos como `PENDENTE — não confirmado`.
-- Guarda metadados mínimos e o hash SHA-256 do comprovativo; não envia a imagem/PDF do comprovativo.
+- Guarda nome de quem pagou, telefone opcional, serviço, valor, referência, origem, parceiro, data e hora declaradas e hora de recepção no servidor; guarda também o hash SHA-256 do comprovativo. A imagem/PDF não é enviada nem fica visível no painel.
 - Detecta reutilização da mesma referência ou do mesmo ficheiro.
 - Regista visitas atribuídas a um identificador de parceiro (slug).
 - Só associa uma compra ao parceiro quando existe uma visita registada com o mesmo slug e a mesma referência Mukanda do pedido; depois a compra ainda precisa de ser confirmada manualmente.
 - Regista o parceiro no pedido de pagamento.
-- Gera uma folha de comissões: 15% apenas sobre pedidos cujo estado foi alterado manualmente para `CONFIRMADO`.
+- Compara a data/hora declaradas com a hora actual de Angola no servidor e rejeita datas futuras. Isto verifica coerência temporal, não autenticidade do comprovativo.
+- O painel privado lista todos os pedidos, separa clientes próprios (sem parceiro) dos clientes atribuídos a parceiros e mostra nome, contacto, data/hora declaradas, hora de recepção, referência e estado.
+- Gera uma folha de comissões: 15% apenas sobre pedidos de parceiro cujo estado foi alterado manualmente para `CONFIRMADO`; clientes próprios não geram comissão.
 
 ## Activação da integração pública
 1. Abre `script.google.com` numa conta controlada pelo responsável adulto.
@@ -20,6 +22,9 @@
 
 Se já existia uma folha configurada, o `setup()` tenta reutilizar o ID guardado e acrescenta a coluna Parceiro e a folha Visitas. Faz primeiro uma cópia de segurança da folha antiga.
 
+## Dados que o cliente preenche
+O cliente escreve o nome, pode indicar um telefone de contacto, introduz a referência, valor, data e hora que aparecem no comprovativo e anexa o ficheiro. O navegador calcula o hash do ficheiro, mas não o envia. O nome/data/hora não são extraídos automaticamente da imagem: são dados declarados pelo próprio cliente e devem ser comparados manualmente com o comprovativo recebido por um canal de atendimento.
+
 ## Como confirmar vendas e comissões
 1. Consulta o extracto da conta fora do Mukanda.
 2. Só depois de confirmares que o dinheiro entrou, altera a coluna Estado do pedido para exactamente `CONFIRMADO`.
@@ -30,7 +35,7 @@ Se já existia uma folha configurada, o `setup()` tenta reutilizar o ID guardado
 ## Limites importantes
 - O Apps Script não consulta o banco e não confirma automaticamente a entrada do dinheiro.
 - O endpoint é público; pode receber visitas falsas ou pedidos abusivos. Visitas são métricas indicativas, não base de pagamento.
-- O hash do ficheiro e a referência ajudam a detectar duplicados, mas não provam autenticidade.
+- O hash do ficheiro e a referência ajudam a detectar duplicados, mas não provam autenticidade. A data/hora também pode ser falsificada pelo cliente; a comparação com a hora do servidor apenas rejeita datas futuras. O sistema não consulta a conta bancária.
 - O código actual não implementa reembolsos, estornos, atribuição multi-dispositivo nem uma área de parceiro autenticada.
 - A atribuição é de primeiro clique, dura até 90 dias no mesmo navegador/aparelho e pode ser apagada pelo utilizador; não é garantida entre dispositivos.
 - Não guardes BI, morada, palavras-passe ou dados de autenticação nesta folha.
