@@ -1,105 +1,57 @@
-# Mukanda — registo de pedidos, confirmação e relatórios de parceiros
+# Mukanda — validação manual e atribuição de parceiros
 
-Esta versão acrescenta um painel privado do responsável, confirmação manual por botão e um relatório individual por parceiro. O sistema só calcula comissões depois de o responsável marcar um pedido como `CONFIRMADO`.
+## O que esta integração faz
+- Regista pedidos como `PENDENTE — não confirmado`.
+- Guarda nome de quem pagou, telefone opcional, serviço, valor, referência, origem, parceiro, data e hora declaradas e hora de recepção no servidor; guarda também o hash SHA-256 do comprovativo. A imagem/PDF não é enviada nem fica visível no painel.
+- Detecta reutilização da mesma referência ou do mesmo ficheiro.
+- Regista visitas atribuídas a um identificador de parceiro (slug).
+- Só associa uma compra ao parceiro quando existe uma visita registada com o mesmo slug e a mesma referência Mukanda do pedido; depois a compra ainda precisa de ser confirmada manualmente.
+- Regista o parceiro no pedido de pagamento.
+- Compara a data/hora declaradas com a hora actual de Angola no servidor e rejeita datas futuras. Isto verifica coerência temporal, não autenticidade do comprovativo.
+- O painel privado lista todos os pedidos, separa clientes próprios (sem parceiro) dos clientes atribuídos a parceiros e mostra nome, contacto, data/hora declaradas, hora de recepção, referência e estado.
+- Gera uma folha de comissões: 15% apenas sobre pedidos de parceiro cujo estado foi alterado manualmente para `CONFIRMADO`; clientes próprios não geram comissão.
 
-## O que fica funcional depois da configuração
+## Activação da integração pública
+1. Abre `script.google.com` numa conta controlada pelo responsável adulto.
+2. Cria um projecto Apps Script e cola `integracao/Code.gs`.
+3. Executa `setup()` e autoriza. Guarda o URL da folha criada.
+4. Executa `definirParceirosAprovados('slug-da-empresa1,slug-da-empresa2')` com apenas os slugs das empresas que aceitaram a parceria. Exemplo: `jobartis,portal-carreiras`.
+5. Cria uma implementação Web para os registos públicos: **Executar como: a tua conta** e **Quem tem acesso: qualquer pessoa**. Esta implementação recebe visitas e pedidos de pagamento; não é o painel privado.
+6. Copia o URL `/exec` desta implementação para `verificadorUrl` em `public/config.js`.
+7. Publica novamente o site.
 
-- Regista pedidos de pagamento com ticket, nome, contacto opcional, serviço, valor declarado, referência, data/hora declaradas, origem e parceiro atribuído.
-- Regista visitas dos links de parceiros.
-- Mostra no painel privado todos os pedidos e o desempenho de cada parceiro.
-- Permite confirmar um pagamento por botão no painel. A confirmação actualiza a folha de comissões.
-- Permite gerar um link privado individual para cada parceiro aprovado. O parceiro vê apenas o total das suas vendas confirmadas, comissão, pedidos pendentes e os nomes/serviços/valores dos seus clientes pagos.
-- Permite revogar o link de um parceiro e gerar outro.
+Se já existia uma folha configurada, o `setup()` tenta reutilizar o ID guardado e acrescenta a coluna Parceiro e a folha Visitas. Faz primeiro uma cópia de segurança da folha antiga.
 
-## Antes de começar
+## Dados que o cliente preenche
+O cliente escreve o nome, pode indicar um telefone de contacto, introduz a referência, valor, data e hora que aparecem no comprovativo e anexa o ficheiro. O navegador calcula o hash do ficheiro, mas não o envia. O nome/data/hora não são extraídos automaticamente da imagem: são dados declarados pelo próprio cliente e devem ser comparados manualmente com o comprovativo recebido por um canal de atendimento.
 
-1. Faz uma cópia de segurança da folha Google antiga, se já existir.
-2. Usa uma conta Google controlada pelo responsável adulto do negócio.
-3. Não publiques o painel de gestão como público.
-4. Não anuncies pagamentos automáticos: o banco não está ligado ao Mukanda. A confirmação é manual.
+## Como confirmar vendas e comissões
+1. Consulta o extracto da conta fora do Mukanda.
+2. Só depois de confirmares que o dinheiro entrou, altera a coluna Estado do pedido para exactamente `CONFIRMADO`.
+3. O `setup()` instala um gatilho autorizado `onEdit`; a folha `Comissões` actualiza-se quando o estado muda. Também podes executar `atualizarComissoes_()` manualmente.
+4. A comissão é 15% do valor efectivamente confirmado registado na coluna Valor declarado. Confere se esse valor corresponde ao montante recebido antes de confirmar.
+5. Cliques, visitas e pedidos pendentes não geram comissão. Para atribuir a comissão, o registo exige a combinação do slug aprovado, uma visita registada com a mesma referência Mukanda e o pedido de pagamento confirmado.
 
-## Passo 1 — actualizar o projecto Apps Script
+## Limites importantes
+- O Apps Script não consulta o banco e não confirma automaticamente a entrada do dinheiro.
+- O endpoint é público; pode receber visitas falsas ou pedidos abusivos. Visitas são métricas indicativas, não base de pagamento.
+- O hash do ficheiro e a referência ajudam a detectar duplicados, mas não provam autenticidade. A data/hora também pode ser falsificada pelo cliente; a comparação com a hora do servidor apenas rejeita datas futuras. O sistema não consulta a conta bancária.
+- O código actual não implementa reembolsos, estornos, atribuição multi-dispositivo nem uma área de parceiro autenticada.
+- A atribuição é de primeiro clique, dura até 90 dias no mesmo navegador/aparelho e pode ser apagada pelo utilizador; não é garantida entre dispositivos.
+- Não guardes BI, morada, palavras-passe ou dados de autenticação nesta folha.
+- Não publiques dados bancários nem contactos pessoais no `config.js` sem autorização expressa do titular.
 
-1. Abre `https://script.google.com/` e entra na conta Google responsável.
-2. Abre o projecto Apps Script que já usavas para o Mukanda (ou cria um projecto novo se ainda não tinhas nenhum).
-3. Substitui todo o conteúdo do ficheiro `Code.gs` pelo ficheiro `integracao/Code.gs` deste ZIP.
-4. Cria um ficheiro HTML chamado exactamente `Gestao` e cola `integracao/Gestao.html`.
-5. Cria outro ficheiro HTML chamado exactamente `Parceiro` e cola `integracao/Parceiro.html`.
-6. Guarda o projecto.
-7. Executa `setup()` e aceita as permissões. A função cria/actualiza as folhas `Pedidos`, `Visitas` e `Comissões`.
-8. Executa `definirEmailDono('O_TEU_EMAIL_GOOGLE')`, substituindo pelo email Google que será o único autorizado a abrir o painel privado.
-9. Executa `definirParceirosAprovados('slug-do-parceiro1,slug-do-parceiro2')`, usando exactamente os identificadores que serão usados nos links. Só aprova parceiros que aceitaram a parceria.
+## Segurança operacional
+Limita o acesso de edição à folha. Mantém uma cópia de segurança. Define por escrito com cada parceiro o período de atribuição, calendário de relatórios e pagamentos, tratamento de cancelamentos e a forma de resolver divergências.
 
-## Passo 2 — publicar a ligação pública de registos
 
-1. No Apps Script, abre **Implementar → Nova implementação → Aplicação Web**.
-2. Escolhe **Executar como: Eu**.
-3. Escolhe **Quem tem acesso: Qualquer pessoa**. Esta implementação recebe visitas e pedidos; não é o painel de gestão.
-4. Implementa e copia o URL terminado em `/exec`.
-5. No editor Apps Script, executa `definirUrlPublica('COLA_AQUI_O_URL_EXEC')` com o URL copiado.
-6. Em `public/config.js`, coloca esse mesmo URL em `verificadorUrl`.
+## Painel privado do responsável
+1. No editor Apps Script, cria um ficheiro HTML chamado `Gestao` e cola o conteúdo de `integracao/Gestao.html`.
+2. No editor, executa manualmente `definirEmailDono('TEU_EMAIL_GOOGLE')`, substituindo pelo email Google que será o único autorizado. Faz isto numa conta controlada pelo responsável adulto do negócio.
+3. Cria uma **segunda implementação Web** (não alteres a implementação pública dos pagamentos) com **Executar como: utilizador que acede à aplicação** e **Quem tem acesso: apenas eu**. Não escolhas acesso público para o painel.
+4. Copia o URL `/exec` desta segunda implementação para `gestaoUrl` em `public/config.js`. Mantém o URL da primeira implementação em `verificadorUrl`. O link discreto `CV` no topo do Mukanda abrirá o painel privado. Se não estiver configurado, o botão não aparece.
+5. Usa o link público `parcerias.html` para demonstrar o programa às empresas. Não partilhes o link privado do painel nem a folha de cálculo.
 
-Exemplo (substitui pelo teu URL real):
+O painel mostra, por parceiro, visitas indicativas, vendas confirmadas, número de pedidos pagos, comissão de 15%, parte bruta do Mukanda de 85% e valores pendentes. Também mostra totais e vendas por dia. A data de confirmação é gravada quando o responsável muda o estado para `CONFIRMADO`. Só slugs incluídos na lista `MUKANDA_PARCEIROS` são aceites pelo registo de visitas e pedidos; atualiza essa lista quando uma parceria for aprovada.
 
-```js
-verificadorUrl: 'https://script.google.com/macros/s/ID_REAL/exec',
-```
-
-## Passo 3 — publicar o painel privado do responsável
-
-1. No mesmo projecto Apps Script, abre **Implementar → Nova implementação → Aplicação Web**.
-2. Escolhe **Executar como: Utilizador que acede à aplicação**.
-3. Escolhe **Quem tem acesso: Apenas eu**. Não escolhas “Qualquer pessoa”.
-4. Implementa e copia o URL terminado em `/exec`.
-5. Em `public/config.js`, coloca esse URL em `gestaoUrl`.
-6. Publica novamente o site Mukanda no Render/GitHub.
-7. Abre o Mukanda e toca no pequeno botão `CV` no cabeçalho. Depois de entrares com a conta Google autorizada, o painel mostra os pedidos.
-
-Exemplo (substitui pelo teu URL real):
-
-```js
-gestaoUrl: 'https://script.google.com/macros/s/ID_PRIVADO_REAL/exec',
-```
-
-## Passo 4 — criar o acesso de cada parceiro
-
-1. Abre o painel privado do responsável.
-2. Na secção **Acessos individuais dos parceiros**, escreve o slug aprovado, por exemplo `portal-emprego`.
-3. Toca em **Gerar acesso**.
-4. Copia o link privado apresentado e envia-o apenas ao parceiro correspondente.
-5. O parceiro abre o link e vê apenas os dados atribuídos ao seu slug.
-
-O link funciona como uma chave secreta: qualquer pessoa que o receba poderá abrir aquele relatório. Não o publiques. Se for partilhado ou perdido, executa `revogarAcessoParceiro('slug')` no editor Apps Script e gera um novo acesso no painel.
-
-## Passo 5 — confirmar um pagamento
-
-1. Abre a folha/conta bancária fora do Mukanda e confirma que o dinheiro entrou realmente.
-2. No painel privado, localiza o pedido pelo nome, valor, referência e hora.
-3. Compara os dados com o movimento bancário e com o comprovativo recebido pelo canal de atendimento.
-4. Só depois toca em **Confirmar pagamento**.
-5. O pedido passa a `CONFIRMADO`; a comissão é recalculada e aparece no painel do parceiro.
-
-Nunca confirmes apenas porque o cliente carregou num ficheiro ou escreveu uma referência.
-
-## Comissões configuradas
-
-- Parceiros aprovados em geral: 20% do valor confirmado.
-- Identificadores `ango-emprego`, `angoemprego` ou `ango_emprego`: 30%.
-- Clientes próprios (sem parceiro atribuído): 0% de comissão.
-- Pedidos pendentes e visitas: 0% de comissão.
-
-Confirma que estas taxas correspondem aos acordos assinados antes de activar parceiros.
-
-## Limitações importantes desta versão
-
-- O banco não está integrado. A confirmação da entrada do dinheiro é manual.
-- O formulário do site valida o ficheiro no aparelho e envia o seu hash SHA-256 para ajudar a detectar duplicados, mas **não envia nem guarda a imagem/PDF do comprovativo**. Para conferência visual, o cliente ainda tem de enviar o comprovativo pelo canal de atendimento definido pela equipa. Não digas ao cliente que o ficheiro foi recebido pelo painel.
-- O nome, data, hora, valor e referência são dados declarados pelo cliente e podem ser falsificados. Não são prova de pagamento.
-- As visitas são indicativas e podem ser duplicadas ou inválidas.
-- A atribuição do parceiro depende do navegador/aparelho e pode perder-se se o visitante limpar os dados ou mudar de dispositivo.
-- O link privado do parceiro é uma credencial secreta; quem o tiver pode ver o relatório daquele parceiro. Revoga-o se houver partilha indevida.
-- Não guardes BI, morada, palavras-passe ou dados bancários pessoais nesta folha.
-
-## Verificação depois da publicação
-
-Faz primeiro um teste controlado com um parceiro de teste aprovado e um pedido de teste identificado claramente. Confirma que: (a) a visita aparece na folha `Visitas`; (b) o pedido aparece como pendente na folha `Pedidos`; (c) o painel privado lista o pedido; (d) o parceiro não vê a venda como paga enquanto estiver pendente; (e) ao confirmar o pedido de teste, a comissão aparece no painel do parceiro. Não uses um pagamento fictício como venda real nem pagues comissões com base em testes.
+**Segurança:** o botão discreto não é uma medida de segurança. A proteção real depende da implementação do Apps Script limitada à conta Google autorizada e da validação do email guardado nas propriedades do script. Se o email não for identificado pelo Apps Script, o painel recusa o acesso. Não publiques o painel como acessível a qualquer pessoa. São necessárias duas implementações separadas do mesmo projecto: uma pública para registar visitas/pedidos e outra privada para o painel do responsável.

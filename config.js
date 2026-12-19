@@ -25,7 +25,8 @@ var PAGAMENTO = {
     'cb2f8535e8be33536ead78757cace11c56b8ebf60c7a22f790f2a5a195e57fe4',
     '266a3f4148b479cb219beeb7f17fd1df08612c12f81e64b3f8cc2a27d560367e'
   ],          // hashes dos códigos válidos (gere com gerar-codigos.html)
-  whatsapp: ''          // Configurar um contacto comercial autorizado, só dígitos com indicativo 244
+  whatsapp: '244947463471', // WhatsApp comercial Mukanda
+  unitelMoney: '947 463 471' // Número de recebimento Unitel Money
 };
 
 // Tabela de IRT do Grupo A (trabalhadores por conta de outrem), Lei n.º 14/25, de 30 de Dezembro (OGE 2026).
