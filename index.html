@@ -271,7 +271,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <a class="wa" id="compv" href="#" target="_blank" rel="noopener">Enviar comprovativo por WhatsApp</a>
 
 <details id="difv" class="hide"><summary style="cursor:pointer;font-weight:600;margin:10px 0">Ver a diferença entre pré-visualização e documento final</summary><img id="difimg" alt="Comparação entre a versão grátis e a paga" style="width:100%;border:1px solid var(--line);border-radius:6px"></details>
-<label for="pcomp" id="lpcomp" class="hide">Anexa o comprovativo (foto ou PDF)</label><input id="pcomp" class="hide" type="file" accept="image/*,application/pdf">
+<label for="pcomp" id="lpcomp" class="hide">Seleciona o comprovativo (foto ou PDF; usado apenas para detectar duplicados)</label><input id="pcomp" class="hide" type="file" accept="image/*,application/pdf">
 <label for="pnome" id="lpnome" class="hide">Nome de quem fez o pagamento</label><input id="pnome" class="hide" autocomplete="name"><label for="ptelefone" class="hide" id="lptelefone">Telefone de contacto (opcional)</label><input id="ptelefone" class="hide" inputmode="tel" autocomplete="tel" placeholder="Ex.: 923 000 000">
 <div id="origemWrap" class="hide" style="margin:8px 0">
 <label for="origem">Onde conheceste o Mukanda? (opcional)</label>
@@ -283,8 +283,8 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <label for="pdata">Data indicada no comprovativo</label><input id="pdata" type="date"><label for="phora">Hora indicada no comprovativo</label><input id="phora" type="time"><p style="font-size:.78rem;color:var(--muted);margin:3px 0 8px">A data e a hora serão comparadas com a hora atual de Angola. A comparação não confirma a entrada do dinheiro no banco.</p>
 <label for="pvalor">Valor transferido (Kz)</label><input id="pvalor" inputmode="numeric" placeholder="Ex.: 400">
 </div>
-<p id="aviso2" class="hide" style="font-size:.85rem;margin:8px 0 0">ATENÇÃO: Os comprovativos passam por controlos automáticos de consistência, incluindo formato do ficheiro, valor, data/hora e deteção de referências ou ficheiros repetidos. Comprovativos falsos, adulterados ou com dados inconsistentes podem ser rejeitados e a transação bloqueada. Estes controlos não confirmam a entrada do dinheiro na conta. O pagamento continua sujeito a conferência antes da liberação do documento.</p>
-<button class="go hide" id="jpago" type="button" style="margin-top:12px">Enviar comprovativo para análise</button>
+<p id="aviso2" class="hide" style="font-size:.85rem;margin:8px 0 0">O ficheiro seleccionado não é enviado nem guardado no painel; é calculado apenas o seu hash para detectar duplicados. Envia também a imagem/PDF pelo canal de atendimento. O pedido fica pendente e o pagamento só é confirmado depois da conferência da entrada do dinheiro.</p>
+<button class="go hide" id="jpago" type="button" style="margin-top:12px">Registar pagamento pendente</button>
 <label for="cod">Já tens o código de acesso?</label>
 <div style="display:flex;gap:8px"><input id="cod" placeholder="Ex: MK-1234" autocapitalize="characters"><button type="button" class="add" id="vcod">Validar</button></div>
 </fieldset>
