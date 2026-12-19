@@ -47,10 +47,10 @@ A integração requer duas implementações Web separadas do mesmo Apps Script: 
 Consultar `REVISAO-19-12-2026.md` para as alterações incluídas e as funcionalidades que ainda não estão implementadas.
 
 
-## Tabela pública de resultados (sem Apps Script)
-- O site continua estático e preserva o URL actual.
-- O painel `public/dono.html` edita nome do parceiro, clientes conseguidos e faturação.
-- A página `public/parcerias.html` consulta apenas esses três campos na API.
-- A API está em `backend/` e usa PostgreSQL via `DATABASE_URL`; não usa Apps Script.
-- Para activar, sincronizar o serviço Render `mukanda-ranking-api` definido no `render.yaml`, seguindo `backend/README-DEPLOY.md`.
-- O código inicial do dono é `159`. No primeiro acesso, entra em `dono.html` e altera-o imediatamente para uma palavra-passe forte com pelo menos 12 caracteres. Mantém o repositório privado enquanto o código inicial estiver no código-fonte.
+## Painel simples do responsável
+- Abre `public/dono.html` e introduz o código inicial `159`.
+- Os parceiros, clientes e valores são guardados no armazenamento local do navegador (localStorage).
+- A tabela de `public/parcerias.html` lê esses dados no mesmo telemóvel/navegador.
+- **Limitação importante:** sem um servidor ou base de dados partilhada, os visitantes que abrem o site noutros telemóveis não recebem automaticamente os dados que o responsável guardou. Os dados também podem desaparecer se os dados do site forem limpos. Mantém o teu caderno/ficheiros de registo.
+- O código `159` fica visível no JavaScript e não deve ser considerado uma protecção forte.
+- A versão do service worker foi actualizada para `mk-v11`.
