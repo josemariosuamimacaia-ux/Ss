@@ -35,6 +35,10 @@ admin = Table("mukanda_owner_auth", metadata,
 
 app = Flask(__name__)
 _login_attempts = {}
+_login_global = []
+# Código inicial de acesso do responsável; altera-o no painel após o primeiro acesso.
+CODIGO_DONO = "159"
+MARCA_CODIGO = "migracao:codigo-dono-159"
 
 def b64u(data):
     return base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
@@ -96,21 +100,22 @@ def owner_required(fn):
     return wrapped
 
 def ensure_owner_record():
-    # The first successful database connection creates one random owner password.
-    # It is printed only once in the private Render service logs and stored as a hash.
-    password = secrets.token_urlsafe(24)
-    created = False
+    # Cria o registo inicial do dono e migra uma única vez contas já existentes para 159.
+    # A linha id=2 marca a migração para não repor o código após uma alteração do dono.
     try:
         with engine.begin() as conn:
             row = conn.execute(select(admin.c.id).where(admin.c.id == 1)).first()
+            marca = conn.execute(select(admin.c.id).where(admin.c.id == 2)).first()
+            agora = datetime.now(timezone.utc)
             if not row:
-                conn.execute(insert(admin).values(id=1, password_hash=generate_password_hash(password), created_at=datetime.now(timezone.utc)))
-                created = True
+                conn.execute(insert(admin).values(id=1, password_hash=generate_password_hash(CODIGO_DONO), created_at=agora))
+                conn.execute(insert(admin).values(id=2, password_hash=MARCA_CODIGO, created_at=agora))
+            elif not marca:
+                conn.execute(update(admin).where(admin.c.id == 1).values(password_hash=generate_password_hash(CODIGO_DONO), created_at=agora))
+                conn.execute(insert(admin).values(id=2, password_hash=MARCA_CODIGO, created_at=agora))
     except IntegrityError:
-        # Another worker may have created the owner row at the same time.
-        created = False
-    if created:
-        app.logger.warning("MUKANDA OWNER INITIAL PASSWORD (copy once and keep private): %s", password)
+        # Outro processo pode ter criado os registos ao mesmo tempo.
+        pass
 
 # Prepare schema and generate a one-time owner password on the first successful start.
 if engine is not None:
@@ -151,16 +156,22 @@ def public_ranking():
 @db_required
 def login():
     ip = request.headers.get("X-Forwarded-For", request.remote_addr or "unknown").split(",")[0].strip()
-    now = time.time(); state = _login_attempts.get(ip, [])
-    state = [t for t in state if now-t < 900]
-    if len(state) >= 8:
+    now = time.time()
+    state = [t for t in _login_attempts.get(ip, []) if now - t < 900]
+    _login_global[:] = [t for t in _login_global if now - t < 900]
+    # Limite por IP e limite adicional no processo para reduzir tentativas ao código inicial.
+    if len(state) >= 8 or len(_login_global) >= 20:
+        _login_attempts[ip] = state
         return jsonify(ok=False, error="Muitas tentativas. Aguarda 15 minutos."), 429
-    payload = request.get_json(silent=True) or {}; password = str(payload.get("password", ""))
+    payload = request.get_json(silent=True) or {}
+    password = str(payload.get("password", ""))
     with engine.connect() as conn:
         row = conn.execute(select(admin.c.password_hash).where(admin.c.id == 1)).first()
     if not row or not check_password_hash(row[0], password):
-        state.append(now); _login_attempts[ip] = state
-        return jsonify(ok=False, error="Palavra-passe incorrecta."), 401
+        state.append(now)
+        _login_attempts[ip] = state
+        _login_global.append(now)
+        return jsonify(ok=False, error="Código incorrecto."), 401
     _login_attempts.pop(ip, None)
     csrf = secrets.token_urlsafe(32)
     return jsonify(ok=True, csrf=csrf, token=make_owner_token(row[0], csrf))

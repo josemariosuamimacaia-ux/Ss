@@ -10,7 +10,7 @@ Este backend serve apenas o ranking público e o painel privado do dono. O site 
 5. Não partilhes a connection string. A API pública só devolve nome, clientes e faturação; a edição exige a palavra-passe do dono.
 
 ## Primeiro acesso do dono
-Na primeira inicialização, o servidor gera uma palavra-passe aleatória e imprime-a uma única vez nos Logs do serviço. Copia-a e guarda-a em local privado. Abre `https://ss-7uzy.onrender.com/dono.html`, entra com essa palavra-passe e altera-a logo no painel para uma palavra-passe tua com pelo menos 12 caracteres. Não partilhes os Logs nem a palavra-passe.
+O código inicial de acesso do dono é `159`. Abre `https://ss-7uzy.onrender.com/dono.html`, entra com esse código e altera-o imediatamente no painel para uma palavra-passe forte com pelo menos 12 caracteres. Como o código inicial está definido no código-fonte, mantém o repositório GitHub privado e nunca publiques esse código em páginas ou mensagens.
 
 ## Teste
 - `GET /api/health` deve devolver `ok: true`.

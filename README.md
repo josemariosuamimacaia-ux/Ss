@@ -53,4 +53,4 @@ Consultar `REVISAO-19-12-2026.md` para as alterações incluídas e as funcional
 - A página `public/parcerias.html` consulta apenas esses três campos na API.
 - A API está em `backend/` e usa PostgreSQL via `DATABASE_URL`; não usa Apps Script.
 - Para activar, sincronizar o serviço Render `mukanda-ranking-api` definido no `render.yaml`, seguindo `backend/README-DEPLOY.md`.
-- A palavra-passe inicial do dono é gerada pelo servidor e aparece uma única vez nos Logs; depois deve ser alterada no painel.
+- O código inicial do dono é `159`. No primeiro acesso, entra em `dono.html` e altera-o imediatamente para uma palavra-passe forte com pelo menos 12 caracteres. Mantém o repositório privado enquanto o código inicial estiver no código-fonte.

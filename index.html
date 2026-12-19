@@ -734,7 +734,7 @@ $('jpago').onclick=function(){
  if(!PAGAMENTO.whatsapp){$('msg').textContent='O WhatsApp comercial ainda não está configurado.';return}
  $('msg').textContent='O WhatsApp vai abrir. Anexa a fotografia ou PDF do comprovativo e envia a mensagem. O documento final só será liberado depois da conferência do pagamento e da entrega do código de acesso.';
  window.open($('compv').href,'_blank','noopener');
- }
+ };
 (function(){var old=$('vcod').onclick;$('vcod').onclick=async function(){if(MODO!=='honra')return old.apply(this,arguments);
  var c=v('cod').toUpperCase();if(!c)return;
  if(!(await checar(c))){$('msg').textContent='Código inválido. Confirma com quem to vendeu.';return}
