@@ -1,5 +1,17 @@
 services:
+  # Site público actual: mantém a publicação estática.
   - type: web
     name: mukanda
     runtime: static
     staticPublishPath: ./public
+
+  # API para guardar e publicar a tabela de parceiros, sem Apps Script.
+  - type: web
+    name: mukanda-ranking-api
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: DATABASE_URL
+        sync: false

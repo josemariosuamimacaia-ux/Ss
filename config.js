@@ -39,3 +39,6 @@ var IRT_TAB = {
   inssEmp: 0.08,   // contribuição da empresa (só informativa)
   escaloes: [[0,0,0],[150000,12500,0.16],[200000,31250,0.18],[300000,49250,0.19],[500000,87250,0.20],[1000000,187250,0.21],[1500000,292250,0.22],[2000000,402250,0.23],[2500000,517250,0.24],[5000000,1117250,0.245],[10000000,2342250,0.25]]
 };
+
+// API privada/pública do ranking de parceiros (serviço Render separado).
+var MUKANDA_API_URL = 'https://mukanda-ranking-api.onrender.com';

@@ -45,3 +45,12 @@ A integração requer duas implementações Web separadas do mesmo Apps Script: 
 
 ## Revisão de 19-12-2026
 Consultar `REVISAO-19-12-2026.md` para as alterações incluídas e as funcionalidades que ainda não estão implementadas.
+
+
+## Tabela pública de resultados (sem Apps Script)
+- O site continua estático e preserva o URL actual.
+- O painel `public/dono.html` edita nome do parceiro, clientes conseguidos e faturação.
+- A página `public/parcerias.html` consulta apenas esses três campos na API.
+- A API está em `backend/` e usa PostgreSQL via `DATABASE_URL`; não usa Apps Script.
+- Para activar, sincronizar o serviço Render `mukanda-ranking-api` definido no `render.yaml`, seguindo `backend/README-DEPLOY.md`.
+- A palavra-passe inicial do dono é gerada pelo servidor e aparece uma única vez nos Logs; depois deve ser alterada no painel.
