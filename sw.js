@@ -1,4 +1,4 @@
-var V='mk-v9';
+var V='mk-v8';
 var CORE=['./','index.html','config.js','manifest.json','favicon.svg','logo.svg','logo-branco.svg','icon-192.png','icon-512.png','comparacao.jpg','curriculo-angola.html','salario-liquido-angola.html','foto-tipo-passe.html','capa-trabalho-escolar.html','requerimento-angola.html','recibo-orcamento-angola.html','parcerias.html','privacidade.html','sitemap.xml','robots.txt'];
 var PDFJS='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
 self.addEventListener('install',function(e){
