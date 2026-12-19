@@ -8,12 +8,12 @@ Site estático (HTML, CSS e JavaScript) para preparar CVs, cartas, documentos, c
 3. Mantém o domínio e os ficheiros de verificação Google existentes.
 
 ## Melhorias desta versão
-- Programa de parceria com comissão de 15% sobre vendas atribuídas, pagas e confirmadas.
+- Programa de parceria com comissão de 20% (30% para Ango Emprego) sobre vendas atribuídas, pagas e confirmadas.
 - Simulador de comissão e gerador de links individuais na página `parcerias.html`.
 - Atribuição de parceiro por link `?parceiro=nome-do-parceiro`, com retenção até 90 dias no navegador. O pedido só recebe o parceiro se houver visita registada com o mesmo slug e a mesma referência Mukanda.
 - Registo de visitas e parceiro nos pedidos, quando a integração Apps Script estiver configurada.
 - Folha de comissões calculada apenas após confirmação manual de pagamento.
-- Painel privado do responsável com totais por parceiro, comissão de 15%, receita bruta Mukanda de 85%, pendentes e resumo diário; acesso limitado à conta Google autorizada.
+- Painel privado do responsável com totais por parceiro, comissão de 20% (30% para Ango Emprego), receita bruta Mukanda de 85%, pendentes e resumo diário; acesso limitado à conta Google autorizada.
 - Lista de parceiros autorizados no Apps Script; slugs fora da lista não geram atribuição de comissão.
 - Página de privacidade e utilização.
 - Service worker actualizado para as novas páginas e fallback offline mais seguro.
@@ -41,3 +41,7 @@ No formulário de pagamento existe uma pergunta opcional sobre onde o cliente co
 
 
 A integração requer duas implementações Web separadas do mesmo Apps Script: uma pública (executar como proprietário, acesso para qualquer pessoa) para registos de visitas/pagamentos e outra privada (executar como utilizador que acede, acesso apenas ao responsável) para o painel. O painel privado é servido pelo Apps Script, não por uma palavra escondida no site. O link discreto não substitui a segurança: configurar o email autorizado e publicar a aplicação web com acesso «apenas eu» é obrigatório. As empresas recebem apenas a página pública de parcerias e os seus links individuais, nunca o painel do responsável.
+
+
+## Revisão de 19-12-2026
+Consultar `REVISAO-19-12-2026.md` para as alterações incluídas e as funcionalidades que ainda não estão implementadas.

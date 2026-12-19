@@ -6,9 +6,9 @@ var PAGAMENTO = {
   gestaoUrl: '', // URL privada do painel do responsável (Apps Script), não partilhar com parceiros
   precosDoc: { requerimento:'200 Kz', declaracao:'200 Kz', rescisao:'200 Kz', candidatura:'200 Kz', licenca:'200 Kz', reclamacao:'200 Kz', honra:'200 Kz', recibo:'200 Kz' },   // documentos de 1 página (o resto usa o preço de 'documentos')
   precos: { escola: '300 Kz', fotos: '300 Kz', salario: '300 Kz' },   // preços por serviço (cv, documentos, escola); o que não estiver aqui usa o preço padrão
-  primeiroGratis: false,  // o 1.º documento de cada pessoa (por aparelho) é grátis
+  primeiroGratis: false,  // não oferecer documentos finais gratuitos
   canal: '',   // endereço do teu Canal de WhatsApp (ex: https://whatsapp.com/channel/...). Vazio = não aparece
-  modo: 'honra',   // 'honra' = PDF grátis com marca no rodapé; sem marca = paga, escreve o nome e toca "Já paguei" (2 documentos por pagamento) | 'codigo' = só com código de acesso | 'livre' = descarga livre e pagamento voluntário
+  modo: 'honra',   // pré-visualização gratuita; PDF final apenas após código pré-pago entregue manualmente depois da confirmação do pagamento
   banco: 'BFA',            // ex: BAI
   nib: '',   // Configurar apenas quando houver autorização para publicar os dados de recebimento
   iban: '',             // IBAN da conta que vai receber (ex: AO06 0000 0000 0000 0000 0000 0)
