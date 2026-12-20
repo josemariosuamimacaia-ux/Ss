@@ -26,13 +26,19 @@
   out.value=location.origin+'/?parceiro='+encodeURIComponent(slug);state.textContent='Link criado. Copia-o e identifica este parceiro com o mesmo código no acordo.';
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(out.value).then(function(){state.textContent='Link criado e copiado.'}).catch(function(){});
  });
-})();</script><script>(function(){
+})();</script><script src="config.js"></script><script>(function(){
  var body=document.getElementById('rankingParceiros'),state=document.getElementById('rankingEstado');
  if(!body)return;
  function cell(tr,value){var td=document.createElement('td');td.style.cssText='padding:8px;border-top:1px solid #ddd';td.textContent=value;tr.appendChild(td)}
- function carregar(){var lista=[];try{lista=JSON.parse(localStorage.getItem('mukanda_resultados_parceiros_v1')||'[]')}catch(e){}
-  body.innerHTML='';if(!Array.isArray(lista)||!lista.length){var tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=3;td.textContent='Ainda não há resultados guardados neste dispositivo.';tr.appendChild(td);body.appendChild(tr)}else lista.forEach(function(x){var tr=document.createElement('tr');cell(tr,x.nome||'');cell(tr,Number(x.clientes||0).toLocaleString('pt-PT'));cell(tr,Number(x.faturacao||0).toLocaleString('pt-PT')+' Kz');body.appendChild(tr)});
-  state.textContent='Dados guardados localmente neste navegador.';
+ function empty(msg){body.innerHTML='';var tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=3;td.textContent=msg;tr.appendChild(td);body.appendChild(tr)}
+ function carregar(){
+  if(!window.MUKANDA_API_URL){empty('Resultados ainda não publicados.');state.textContent='A equipa está a preparar a ligação.';return;}
+  fetch(MUKANDA_API_URL.replace(/\/$/,'')+'/api/ranking',{cache:'no-store'})
+  .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
+  .then(function(data){if(!data||!data.ok||!Array.isArray(data.parceiros))throw new Error('Resposta inválida');body.innerHTML='';if(!data.parceiros.length){empty('Ainda não há resultados publicados.');}
+   else data.parceiros.forEach(function(x){var tr=document.createElement('tr');cell(tr,x.nome||'');cell(tr,Number(x.clientes||0).toLocaleString('pt-PT'));cell(tr,Number(x.faturacao||0).toLocaleString('pt-PT')+' Kz');body.appendChild(tr)});
+   state.textContent='Actualizado: '+new Date(data.atualizado||Date.now()).toLocaleString('pt-PT');
+  }).catch(function(){if(!body.children.length)empty('Resultados temporariamente indisponíveis.');state.textContent='Não foi possível actualizar agora; tentaremos novamente.'});
  }
- carregar();window.addEventListener('storage',carregar);
-})();</script></body></html>
+ carregar();window.setInterval(carregar,30000);
+})();</script><div style="max-width:900px;margin:20px auto;padding:0 16px"><a href="painel-parceiro.html">Aceder ao painel privado do parceiro</a></div></body></html>

@@ -1,8 +1,9 @@
 import os, secrets, hashlib, hmac, base64, json, time
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 from functools import wraps
 from flask import Flask, jsonify, request
-from sqlalchemy import create_engine, MetaData, Table, Column, Integer, String, BigInteger, DateTime, select, delete, insert, update
+from sqlalchemy import create_engine, MetaData, Table, Column, Integer, String, BigInteger, DateTime, Boolean, UniqueConstraint, select, delete, insert, update, func
 from sqlalchemy.exc import IntegrityError
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -31,6 +32,24 @@ admin = Table("mukanda_owner_auth", metadata,
     Column("id", Integer, primary_key=True),
     Column("password_hash", String(255), nullable=False),
     Column("created_at", DateTime(timezone=True), nullable=False),
+)
+partners = Table("mukanda_private_partners", metadata,
+    Column("id", Integer, primary_key=True, autoincrement=True),
+    Column("nome", String(100), nullable=False),
+    Column("slug", String(80), nullable=False, unique=True),
+    Column("key_hash", String(64), nullable=False, unique=True),
+    Column("commission_percent", Integer, nullable=False, default=20),
+    Column("active", Boolean, nullable=False, default=True),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+)
+payments = Table("mukanda_partner_payments", metadata,
+    Column("id", Integer, primary_key=True, autoincrement=True),
+    Column("reference", String(80), nullable=False, unique=True),
+    Column("partner_id", Integer, nullable=False),
+    Column("customer_name", String(120), nullable=False, default=""),
+    Column("amount_kz", BigInteger, nullable=False),
+    Column("commission_kz", BigInteger, nullable=False),
+    Column("confirmed_at", DateTime(timezone=True), nullable=False),
 )
 
 app = Flask(__name__)
@@ -232,6 +251,91 @@ def change_password():
 @owner_required
 def logout():
     return jsonify(ok=True)
+
+def _month_window():
+    now = datetime.now(ZoneInfo("Africa/Luanda"))
+    start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    if start.month == 12:
+        end = start.replace(year=start.year + 1, month=1)
+    else:
+        end = start.replace(month=start.month + 1)
+    return start.astimezone(timezone.utc), end.astimezone(timezone.utc), now
+
+def _key_digest(key):
+    return hashlib.sha256(("mukanda-partner-v1:" + key).encode()).hexdigest()
+
+@app.post("/api/admin/parceiros")
+@db_required
+@owner_required
+def create_private_partner():
+    payload = request.get_json(silent=True) or {}
+    name = " ".join(str(payload.get("nome", "")).strip().split())
+    slug = "-".join(str(payload.get("slug", "")).strip().lower().split())
+    try: percent = int(payload.get("commission_percent", 20))
+    except (TypeError, ValueError): return jsonify(ok=False, error="A comissão deve ser um número inteiro."), 400
+    if not name or len(name) > 100 or not slug or len(slug) > 80 or not all(c.isalnum() or c == "-" for c in slug):
+        return jsonify(ok=False, error="Indica um nome e um identificador válido (letras, números e hífen)."), 400
+    if percent < 1 or percent > 50:
+        return jsonify(ok=False, error="A comissão deve estar entre 1% e 50%."), 400
+    key = "MKP-" + secrets.token_urlsafe(32)
+    duplicate = False
+    with engine.begin() as conn:
+        try:
+            with conn.begin_nested():
+                conn.execute(insert(partners).values(nome=name, slug=slug, key_hash=_key_digest(key), commission_percent=percent, active=True, created_at=datetime.now(timezone.utc)))
+        except IntegrityError:
+            duplicate = True
+    if duplicate:
+        return jsonify(ok=False, error="Já existe um parceiro com esse identificador."), 409
+    return jsonify(ok=True, parceiro={"nome":name,"slug":slug,"commission_percent":percent}, private_key=key)
+
+@app.get("/api/admin/parceiros")
+@db_required
+@owner_required
+def list_private_partners():
+    with engine.connect() as conn:
+        rows = conn.execute(select(partners.c.id, partners.c.nome, partners.c.slug, partners.c.commission_percent, partners.c.active).order_by(partners.c.nome)).mappings().all()
+    return jsonify(ok=True, parceiros=[dict(r) for r in rows])
+
+@app.post("/api/admin/confirmar-pagamento")
+@db_required
+@owner_required
+def confirm_partner_payment():
+    payload = request.get_json(silent=True) or {}
+    reference = " ".join(str(payload.get("referencia", "")).strip().split())
+    slug = str(payload.get("parceiro", "")).strip().lower()
+    customer = " ".join(str(payload.get("cliente", "")).strip().split())[:120]
+    try: amount = int(payload.get("valor_kz", 0))
+    except (TypeError, ValueError): return jsonify(ok=False, error="O valor deve ser um número inteiro em Kz."), 400
+    if not reference or len(reference) > 80 or not slug or amount <= 0 or amount > 9000000000000000:
+        return jsonify(ok=False, error="Confere a referência, o parceiro e o valor recebido."), 400
+    duplicate = False
+    with engine.begin() as conn:
+        partner = conn.execute(select(partners).where(partners.c.slug == slug, partners.c.active == True)).mappings().first()
+        if not partner: return jsonify(ok=False, error="Parceiro não encontrado ou inactivo."), 404
+        commission = (amount * int(partner["commission_percent"])) // 100
+        try:
+            with conn.begin_nested():
+                conn.execute(insert(payments).values(reference=reference, partner_id=partner["id"], customer_name=customer, amount_kz=amount, commission_kz=commission, confirmed_at=datetime.now(timezone.utc)))
+        except IntegrityError:
+            duplicate = True
+    if duplicate:
+        return jsonify(ok=False, error="Esta referência já foi confirmada. Não foi contado novamente."), 409
+    return jsonify(ok=True, mensagem="Pagamento confirmado e comissão atribuída.", comissao_kz=commission)
+
+@app.get("/api/painel")
+@db_required
+def partner_dashboard():
+    auth = request.headers.get("Authorization", "")
+    if not auth.startswith("Bearer "):
+        return jsonify(ok=False, error="Introduz a chave privada do parceiro."), 401
+    digest = _key_digest(auth[7:].strip())
+    with engine.connect() as conn:
+        partner = conn.execute(select(partners).where(partners.c.key_hash == digest, partners.c.active == True)).mappings().first()
+        if not partner: return jsonify(ok=False, error="Chave inválida ou parceiro inactivo."), 401
+        start, end, now = _month_window()
+        stats = conn.execute(select(func.count(payments.c.id).label("clientes"), func.coalesce(func.sum(payments.c.commission_kz), 0).label("comissao"), func.coalesce(func.sum(payments.c.amount_kz), 0).label("vendas")).where(payments.c.partner_id == partner["id"], payments.c.confirmed_at >= start, payments.c.confirmed_at < end)).mappings().one()
+    return jsonify(ok=True, parceiro={"nome":partner["nome"],"slug":partner["slug"],"comissao_percent":partner["commission_percent"]}, mes=now.strftime("%m/%Y"), clientes_confirmados=int(stats["clientes"]), meta_clientes=20, progresso_meta=min(100, int(stats["clientes"])*5), comissao_kz=int(stats["comissao"]), vendas_confirmadas_kz=int(stats["vendas"]))
 
 @app.get("/")
 def root():

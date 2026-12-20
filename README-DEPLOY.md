@@ -1,20 +1,7 @@
-# Serviço de dados do Mukanda (sem Apps Script)
+# Serviço de dados do Mukanda
 
-Este backend serve apenas o ranking público e o painel privado do dono. O site principal continua no Static Site actual.
+O site público permanece no Static Site atual. Este backend é publicado como Web Service separado, a partir do mesmo repositório, apenas para a API de sincronização do ranking de parceiros.
 
-## Criar o serviço no Render
-1. No Render, cria/sincroniza o serviço `mukanda-ranking-api` a partir do mesmo repositório GitHub. O `render.yaml` já inclui a definição do serviço.
-2. O serviço usa Root Directory `backend`, Runtime Python, Build Command `pip install -r requirements.txt` e Start Command `gunicorn app:app`.
-3. Adiciona apenas a variável `DATABASE_URL`, copiando a connection string PostgreSQL do Neon que decidiste usar. O backend cria apenas as tabelas `mukanda_partner_ranking` e `mukanda_owner_auth`; não altera as tabelas existentes do MyTech.
-4. O domínio esperado é `https://mukanda-ranking-api.onrender.com`, já colocado em `public/config.js`. Se o Render atribuir outro domínio, altera `MUKANDA_API_URL` em `public/config.js` para esse endereço.
-5. Não partilhes a connection string. A API pública só devolve nome, clientes e faturação; a edição exige a palavra-passe do dono.
+Configuração: Root Directory `backend`; Build `pip install -r requirements.txt`; Start `gunicorn app:app`; variável obrigatória `DATABASE_URL` no serviço da API.
 
-## Primeiro acesso do dono
-O código inicial de acesso do dono é `159`. Abre `https://ss-7uzy.onrender.com/dono.html`, entra com esse código e altera-o imediatamente no painel para uma palavra-passe forte com pelo menos 12 caracteres. Como o código inicial está definido no código-fonte, mantém o repositório GitHub privado e nunca publiques esse código em páginas ou mensagens.
-
-## Teste
-- `GET /api/health` deve devolver `ok: true`.
-- Abre `/dono.html`, entra, adiciona uma linha e carrega em `Atualizar tabela`.
-- Abre `/parcerias.html` noutro navegador/aparelho: a linha deve aparecer.
-
-O Static Site existente não precisa de mudar de tipo nem de perder o URL. O serviço novo é apenas a API de dados.
+Ver o guia completo `INSTALAR-SINCRONIZACAO.md`.
