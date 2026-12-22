@@ -51,6 +51,22 @@ payments = Table("mukanda_partner_payments", metadata,
     Column("commission_kz", BigInteger, nullable=False),
     Column("confirmed_at", DateTime(timezone=True), nullable=False),
 )
+customer_requests = Table("mukanda_customer_payment_requests", metadata,
+    Column("id", Integer, primary_key=True, autoincrement=True),
+    Column("ticket", String(32), nullable=False, unique=True),
+    Column("customer_name", String(120), nullable=False),
+    Column("phone", String(40), nullable=False, default=""),
+    Column("service", String(80), nullable=False, default="Documento"),
+    Column("amount_kz", BigInteger, nullable=False),
+    Column("partner_slug", String(80), nullable=False, default=""),
+    Column("origin", String(80), nullable=False, default=""),
+    Column("mukanda_reference", String(40), nullable=False, default=""),
+    Column("transaction_reference", String(100), nullable=False, default=""),
+    Column("status", String(20), nullable=False, default="PENDENTE"),
+    Column("downloads_remaining", Integer, nullable=False, default=0),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+    Column("reviewed_at", DateTime(timezone=True)),
+)
 
 app = Flask(__name__)
 _login_attempts = {}
@@ -171,6 +187,55 @@ def public_ranking():
         rows = conn.execute(select(ranking.c.nome, ranking.c.clientes, ranking.c.faturacao).order_by(ranking.c.posicao, ranking.c.id)).mappings().all()
     return jsonify(ok=True, parceiros=[dict(r) for r in rows], atualizado=datetime.now(timezone.utc).isoformat())
 
+@app.post("/api/pagamentos")
+@db_required
+def create_customer_payment_request():
+    payload = request.get_json(silent=True) or {}
+    name = " ".join(str(payload.get("nome", "")).strip().split())[:120]
+    phone = " ".join(str(payload.get("telefone", "")).strip().split())[:40]
+    service = " ".join(str(payload.get("servico", "Documento")).strip().split())[:80] or "Documento"
+    partner_slug = "-".join(str(payload.get("parceiro", "")).strip().lower().split())[:80]
+    origin = " ".join(str(payload.get("origem", "")).strip().split())[:80]
+    mukanda_ref = str(payload.get("referencia_mukanda", "")).strip()[:40]
+    tx_ref = " ".join(str(payload.get("referencia_transacao", "")).strip().split())[:100]
+    try: amount = int(payload.get("valor_kz", 0))
+    except (TypeError, ValueError): return jsonify(ok=False, error="Valor inválido."), 400
+    if not name or amount < 1 or amount > 9000000000000000:
+        return jsonify(ok=False, error="Indica o nome e um valor válido."), 400
+    ticket = "MKO-" + secrets.token_hex(12).upper()
+    with engine.begin() as conn:
+        if partner_slug:
+            partner = conn.execute(select(partners.c.id).where(partners.c.slug == partner_slug, partners.c.active == True)).first()
+            if not partner: partner_slug = ""
+        conn.execute(insert(customer_requests).values(ticket=ticket, customer_name=name, phone=phone, service=service,
+            amount_kz=amount, partner_slug=partner_slug, origin=origin, mukanda_reference=mukanda_ref,
+            transaction_reference=tx_ref, status="PENDENTE", created_at=datetime.now(timezone.utc)))
+    return jsonify(ok=True, ticket=ticket, status="PENDENTE")
+
+@app.get("/api/pagamentos/<ticket>")
+@db_required
+def customer_payment_status(ticket):
+    ticket = str(ticket or "").strip().upper()
+    with engine.connect() as conn:
+        row = conn.execute(select(customer_requests.c.ticket, customer_requests.c.status, customer_requests.c.amount_kz, customer_requests.c.downloads_remaining)
+            .where(customer_requests.c.ticket == ticket)).mappings().first()
+    if not row: return jsonify(ok=False, error="Pedido não encontrado."), 404
+    return jsonify(ok=True, ticket=row["ticket"], status=row["status"], valor_kz=int(row["amount_kz"]), downloads_remaining=int(row["downloads_remaining"]))
+
+@app.post("/api/pagamentos/<ticket>/usar")
+@db_required
+def use_customer_payment_download(ticket):
+    ticket = str(ticket or "").strip().upper()
+    with engine.begin() as conn:
+        row = conn.execute(select(customer_requests.c.id, customer_requests.c.status, customer_requests.c.downloads_remaining)
+            .where(customer_requests.c.ticket == ticket).with_for_update()).first()
+        if not row: return jsonify(ok=False, error="Pedido não encontrado."), 404
+        if row.status != "PAGO" or int(row.downloads_remaining) <= 0:
+            return jsonify(ok=False, error="Pagamento não confirmado ou créditos de download esgotados."), 403
+        remaining = int(row.downloads_remaining) - 1
+        conn.execute(update(customer_requests).where(customer_requests.c.id == row.id).values(downloads_remaining=remaining))
+    return jsonify(ok=True, downloads_remaining=remaining)
+
 @app.post("/api/admin/login")
 @db_required
 def login():
@@ -233,6 +298,45 @@ def save_ranking():
         conn.execute(delete(ranking))
         if clean: conn.execute(insert(ranking), clean)
     return jsonify(ok=True, total=len(clean))
+
+@app.get("/api/admin/pedidos")
+@db_required
+@owner_required
+def admin_customer_requests():
+    with engine.connect() as conn:
+        rows = conn.execute(select(customer_requests).order_by(customer_requests.c.created_at.desc()).limit(500)).mappings().all()
+    items = []
+    for row in rows:
+        item = dict(row)
+        for key in ("created_at", "reviewed_at"):
+            if item.get(key): item[key] = item[key].astimezone(ZoneInfo("Africa/Luanda")).strftime("%d/%m/%Y %H:%M")
+        items.append(item)
+    return jsonify(ok=True, pedidos=items)
+
+@app.put("/api/admin/pedidos/<ticket>")
+@db_required
+@owner_required
+def update_customer_request(ticket):
+    payload = request.get_json(silent=True) or {}
+    status = str(payload.get("status", "")).strip().upper()
+    if status not in ("PAGO", "NAO_PAGO"):
+        return jsonify(ok=False, error="Escolhe PAGO ou NÃO PAGO."), 400
+    now = datetime.now(timezone.utc)
+    with engine.begin() as conn:
+        row = conn.execute(select(customer_requests).where(customer_requests.c.ticket == ticket.upper()).with_for_update()).mappings().first()
+        if not row: return jsonify(ok=False, error="Pedido não encontrado."), 404
+        if row["status"] != "PENDENTE":
+            return jsonify(ok=False, error="Este pedido já foi analisado e não pode ser alterado novamente."), 409
+        conn.execute(update(customer_requests).where(customer_requests.c.id == row["id"]).values(status=status, reviewed_at=now, downloads_remaining=(2 if status == "PAGO" else 0)))
+        commission = 0
+        if status == "PAGO" and row["partner_slug"]:
+            partner = conn.execute(select(partners).where(partners.c.slug == row["partner_slug"], partners.c.active == True)).mappings().first()
+            if partner:
+                commission = (int(row["amount_kz"]) * int(partner["commission_percent"])) // 100
+                conn.execute(insert(payments).values(reference=row["ticket"], partner_id=partner["id"],
+                    customer_name=row["customer_name"], amount_kz=int(row["amount_kz"]),
+                    commission_kz=commission, confirmed_at=now))
+    return jsonify(ok=True, status=status, comissao_kz=commission)
 
 @app.post("/api/admin/password")
 @db_required
