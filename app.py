@@ -67,13 +67,21 @@ customer_requests = Table("mukanda_customer_payment_requests", metadata,
     Column("created_at", DateTime(timezone=True), nullable=False),
     Column("reviewed_at", DateTime(timezone=True)),
 )
+customer_authorizations = Table("mukanda_customer_authorizations", metadata,
+    Column("id", Integer, primary_key=True, autoincrement=True),
+    Column("ticket", String(32), nullable=False, unique=True),
+    Column("created_at", DateTime(timezone=True), nullable=False),
+    Column("expires_at", DateTime(timezone=True), nullable=False),
+    Column("used_at", DateTime(timezone=True)),
+)
 
 app = Flask(__name__)
 _login_attempts = {}
 _login_global = []
 # Código inicial de acesso do responsável; altera-o no painel após o primeiro acesso.
-CODIGO_DONO = "1959"
-MARCA_CODIGO = "migracao:codigo-dono-1959-v3-20261223"
+CODIGO_DONO = "159"
+CODIGO_LIBERTACAO = "1959"  # Código manual de libertação comunicado pelo Mukanda após confirmar o pagamento.
+MARCA_CODIGO = "migracao:codigo-dono-159-v2-20261223"
 
 def b64u(data):
     return base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
@@ -82,7 +90,7 @@ def token_key(password_hash):
     return hashlib.sha256(("mukanda-owner-token-v1:" + DATABASE_URL + password_hash).encode()).digest()
 
 def make_owner_token(password_hash, csrf):
-    payload = b64u(json.dumps({"exp": int(time.time()) + 30*24*60*60, "csrf": csrf}, separators=(",", ":")).encode())
+    payload = b64u(json.dumps({"exp": int(time.time()) + 8*60*60, "csrf": csrf}, separators=(",", ":")).encode())
     signature = b64u(hmac.new(token_key(password_hash), payload.encode(), hashlib.sha256).digest())
     return payload + "." + signature
 
@@ -135,7 +143,7 @@ def owner_required(fn):
     return wrapped
 
 def ensure_owner_record():
-    # Cria o registo inicial do dono e migra uma única vez contas já existentes para 1959.
+    # Cria o registo inicial do dono e migra uma única vez contas já existentes para 159.
     # A linha id=2 marca a migração para não repor o código após uma alteração do dono.
     try:
         with engine.begin() as conn:
@@ -225,19 +233,47 @@ def customer_payment_status(ticket):
     if not row: return jsonify(ok=False, error="Pedido não encontrado."), 404
     return jsonify(ok=True, ticket=row["ticket"], status=row["status"], valor_kz=int(row["amount_kz"]), downloads_remaining=int(row["downloads_remaining"]))
 
+@app.post("/api/pagamentos/<ticket>/autorizar")
+@db_required
+def authorize_customer_document(ticket):
+    ticket = str(ticket or "").strip().upper()
+    payload = request.get_json(silent=True) or {}
+    code = str(payload.get("codigo", "")).strip()
+    if not secrets.compare_digest(code, CODIGO_LIBERTACAO):
+        return jsonify(ok=False, error="Código inválido. Confirma o código recebido da equipa Mukanda."), 403
+    now = datetime.now(timezone.utc)
+    expires = datetime.fromtimestamp(now.timestamp() + 5 * 60, timezone.utc)
+    with engine.begin() as conn:
+        exists = conn.execute(select(customer_requests.c.id).where(customer_requests.c.ticket == ticket)).first()
+        if not exists:
+            return jsonify(ok=False, error="Pedido não encontrado. Envia primeiro o comprovativo pelo botão do Mukanda."), 404
+        prior = conn.execute(select(customer_authorizations.c.expires_at, customer_authorizations.c.used_at).where(customer_authorizations.c.ticket == ticket)).first()
+        if prior:
+            if prior.used_at is not None:
+                return jsonify(ok=False, error="Este código já foi utilizado neste documento. Contacta o Mukanda se precisares de ajuda."), 409
+            return jsonify(ok=False, error="Já existe uma autorização para este documento. Usa-a antes de expirar."), 409
+        conn.execute(insert(customer_authorizations).values(ticket=ticket, created_at=now, expires_at=expires, used_at=None))
+    return jsonify(ok=True, ticket=ticket, expires_at=expires.isoformat(), validade_segundos=300, downloads=1)
+
 @app.post("/api/pagamentos/<ticket>/usar")
 @db_required
 def use_customer_payment_download(ticket):
     ticket = str(ticket or "").strip().upper()
+    now = datetime.now(timezone.utc)
     with engine.begin() as conn:
-        row = conn.execute(select(customer_requests.c.id, customer_requests.c.status, customer_requests.c.downloads_remaining)
-            .where(customer_requests.c.ticket == ticket).with_for_update()).first()
-        if not row: return jsonify(ok=False, error="Pedido não encontrado."), 404
-        if row.status != "PAGO" or int(row.downloads_remaining) <= 0:
-            return jsonify(ok=False, error="Pagamento não confirmado ou créditos de download esgotados."), 403
-        remaining = int(row.downloads_remaining) - 1
-        conn.execute(update(customer_requests).where(customer_requests.c.id == row.id).values(downloads_remaining=remaining))
-    return jsonify(ok=True, downloads_remaining=remaining)
+        row = conn.execute(select(customer_authorizations.c.id, customer_authorizations.c.expires_at, customer_authorizations.c.used_at)
+            .where(customer_authorizations.c.ticket == ticket).with_for_update()).first()
+        if not row:
+            return jsonify(ok=False, error="Ainda não existe autorização para este documento. Introduz o código recebido pelo WhatsApp."), 403
+        expiry = row.expires_at
+        if expiry.tzinfo is None:
+            expiry = expiry.replace(tzinfo=timezone.utc)
+        if row.used_at is not None:
+            return jsonify(ok=False, error="Este código já foi utilizado. Contacta o Mukanda para nova orientação."), 409
+        if expiry <= now:
+            return jsonify(ok=False, error="A autorização expirou. Contacta o Mukanda antes de fazer um novo pagamento."), 410
+        conn.execute(update(customer_authorizations).where(customer_authorizations.c.id == row.id, customer_authorizations.c.used_at.is_(None)).values(used_at=now))
+    return jsonify(ok=True, downloads_remaining=0, mensagem="Autorização utilizada.")
 
 @app.post("/api/admin/login")
 @db_required

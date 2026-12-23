@@ -53,7 +53,20 @@ Consultar `REVISAO-19-12-2026.md` para as alterações incluídas e as funcional
 - A página `public/parcerias.html` consulta apenas esses três campos na API.
 - A API está em `backend/` e usa PostgreSQL via `DATABASE_URL`; não usa Apps Script.
 - Para activar, sincronizar o serviço Render `mukanda-ranking-api` definido no `render.yaml`, seguindo `backend/README-DEPLOY.md`.
-- O código inicial temporário do dono nesta atualização é `1959`. No primeiro acesso, entra em `dono.html` e altera-o para uma palavra-passe forte com pelo menos 12 caracteres. Depois do primeiro acesso, o navegador mantém a sessão por até 30 dias. Mantém o repositório privado e não partilhes o ZIP.
+- O código inicial do dono é `159`. No primeiro acesso, entra em `dono.html` e altera-o imediatamente para uma palavra-passe forte com pelo menos 12 caracteres. Mantém o repositório privado enquanto o código inicial estiver no código-fonte.
 
 ## Registo e confirmação de pagamentos (22-12-2026)
 O fluxo novo usa o serviço de dados/API que já existe: cada pedido criado pelo cliente fica pendente no painel privado do dono; após conferir o recebimento real e o comprovativo no WhatsApp, o dono marca PAGO ou NÃO PAGO. O documento só é liberado quando o estado é PAGO. Ver `REVISAO-PAGAMENTOS-22-12-2026.md`. Não criar um novo serviço Render.
+
+
+## Libertação manual de documentos (23-12-2026)
+
+- O cliente cria o documento, toca em **Enviar comprovativo pelo WhatsApp** e envia o comprovativo.
+- A equipa Mukanda confirma manualmente a entrada do dinheiro no Unitel Money.
+- Só depois da confirmação, a equipa comunica ao cliente o código **1959**.
+- O cliente introduz o código no campo **Código de libertação** e, em seguida, toca em **Descarregar PDF**.
+- A autorização fica associada ao ticket daquele pedido, permite um único download e expira cinco minutos depois de o código ser aceite.
+- Se expirar ou for utilizado, o mesmo pedido não pode receber outra autorização; o cliente deve contactar a equipa Mukanda para orientação.
+- O código 1959 é um código partilhado de libertação manual, não um código individual. Pode ser usado em pedidos diferentes, mas apenas uma vez por ticket. Deve ser enviado apenas depois de confirmar o pagamento.
+- A tabela PostgreSQL `mukanda_customer_authorizations` regista a validade e a utilização. Não é criado outro serviço Render nem outra variável de ambiente.
+- A área privada de dono deixa de mostrar pedidos e confirmações de pagamentos; mantém-se apenas para gestão dos parceiros.
