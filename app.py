@@ -325,7 +325,7 @@ def update_customer_request(ticket):
     with engine.begin() as conn:
         row = conn.execute(select(customer_requests).where(customer_requests.c.ticket == ticket.upper()).with_for_update()).mappings().first()
         if not row: return jsonify(ok=False, error="Pedido não encontrado."), 404
-        if row["status"] != "PENDENTE":
+        if row["status"] == "PAGO":
             return jsonify(ok=False, error="Este pedido já foi analisado e não pode ser alterado novamente."), 409
         conn.execute(update(customer_requests).where(customer_requests.c.id == row["id"]).values(status=status, reviewed_at=now, downloads_remaining=(2 if status == "PAGO" else 0)))
         commission = 0
