@@ -72,23 +72,24 @@ app = Flask(__name__)
 _login_attempts = {}
 _login_global = []
 # Código inicial de acesso do responsável; altera-o no painel após o primeiro acesso.
-CODIGO_DONO = "1959"  # Código fixo do dono; não depende da tabela de autenticação.
+CODIGO_DONO = "159"
+MARCA_CODIGO = "migracao:codigo-dono-159-v2-20261223"
 
 def b64u(data):
     return base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
 
-def token_key():
-    return hashlib.sha256(("mukanda-owner-token-v2:" + CODIGO_DONO).encode()).digest()
+def token_key(password_hash):
+    return hashlib.sha256(("mukanda-owner-token-v1:" + DATABASE_URL + password_hash).encode()).digest()
 
-def make_owner_token(csrf):
+def make_owner_token(password_hash, csrf):
     payload = b64u(json.dumps({"exp": int(time.time()) + 8*60*60, "csrf": csrf}, separators=(",", ":")).encode())
-    signature = b64u(hmac.new(token_key(), payload.encode(), hashlib.sha256).digest())
+    signature = b64u(hmac.new(token_key(password_hash), payload.encode(), hashlib.sha256).digest())
     return payload + "." + signature
 
-def read_owner_token(token):
+def read_owner_token(token, password_hash):
     try:
         payload_part, signature = token.split(".", 1)
-        expected = b64u(hmac.new(token_key(), payload_part.encode(), hashlib.sha256).digest())
+        expected = b64u(hmac.new(token_key(password_hash), payload_part.encode(), hashlib.sha256).digest())
         if not secrets.compare_digest(signature, expected): return None
         raw = payload_part + "=" * (-len(payload_part) % 4)
         data = json.loads(base64.urlsafe_b64decode(raw.encode()))
@@ -118,7 +119,11 @@ def owner_required(fn):
         auth = request.headers.get("Authorization", "")
         if not auth.startswith("Bearer "):
             return jsonify(ok=False, error="Acesso reservado ao dono."), 401
-        payload = read_owner_token(auth[7:].strip())
+        with engine.connect() as conn:
+            row = conn.execute(select(admin.c.password_hash).where(admin.c.id == 1)).first()
+        if not row:
+            return jsonify(ok=False, error="Acesso reservado ao dono."), 401
+        payload = read_owner_token(auth[7:].strip(), row[0])
         if not payload:
             return jsonify(ok=False, error="Sessão expirada. Entra novamente."), 401
         request.owner_csrf = payload["csrf"]
@@ -130,9 +135,25 @@ def owner_required(fn):
     return wrapped
 
 def ensure_owner_record():
-    # Compatibilidade com instalações antigas: a autenticação actual usa CODIGO_DONO
-    # directamente no backend e já não consulta nem altera a tabela de autenticação.
-    return
+    # Cria o registo inicial do dono e migra uma única vez contas já existentes para 159.
+    # A linha id=2 marca a migração para não repor o código após uma alteração do dono.
+    try:
+        with engine.begin() as conn:
+            row = conn.execute(select(admin.c.id).where(admin.c.id == 1)).first()
+            marca = conn.execute(select(admin.c.password_hash).where(admin.c.id == 2)).first()
+            agora = datetime.now(timezone.utc)
+            if not row:
+                conn.execute(insert(admin).values(id=1, password_hash=generate_password_hash(CODIGO_DONO), created_at=agora))
+                conn.execute(insert(admin).values(id=2, password_hash=MARCA_CODIGO, created_at=agora))
+            elif not marca:
+                conn.execute(update(admin).where(admin.c.id == 1).values(password_hash=generate_password_hash(CODIGO_DONO), created_at=agora))
+                conn.execute(insert(admin).values(id=2, password_hash=MARCA_CODIGO, created_at=agora))
+            elif marca[0] != MARCA_CODIGO:
+                conn.execute(update(admin).where(admin.c.id == 1).values(password_hash=generate_password_hash(CODIGO_DONO), created_at=agora))
+                conn.execute(update(admin).where(admin.c.id == 2).values(password_hash=MARCA_CODIGO, created_at=agora))
+    except IntegrityError:
+        # Outro processo pode ter criado os registos ao mesmo tempo.
+        pass
 
 # Prepare schema and generate a one-time owner password on the first successful start.
 if engine is not None:
@@ -219,6 +240,7 @@ def use_customer_payment_download(ticket):
     return jsonify(ok=True, downloads_remaining=remaining)
 
 @app.post("/api/admin/login")
+@db_required
 def login():
     ip = request.headers.get("X-Forwarded-For", request.remote_addr or "unknown").split(",")[0].strip()
     now = time.time()
@@ -230,14 +252,16 @@ def login():
         return jsonify(ok=False, error="Muitas tentativas. Aguarda 15 minutos."), 429
     payload = request.get_json(silent=True) or {}
     password = str(payload.get("password", ""))
-    if not secrets.compare_digest(password, CODIGO_DONO):
+    with engine.connect() as conn:
+        row = conn.execute(select(admin.c.password_hash).where(admin.c.id == 1)).first()
+    if not row or not check_password_hash(row[0], password):
         state.append(now)
         _login_attempts[ip] = state
         _login_global.append(now)
         return jsonify(ok=False, error="Código incorrecto."), 401
     _login_attempts.pop(ip, None)
     csrf = secrets.token_urlsafe(32)
-    return jsonify(ok=True, csrf=csrf, token=make_owner_token(csrf))
+    return jsonify(ok=True, csrf=csrf, token=make_owner_token(row[0], csrf))
 
 @app.get("/api/admin/session")
 @db_required

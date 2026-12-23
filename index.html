@@ -268,7 +268,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <fieldset id="pagar" class="hide"><legend>Descarregar o PDF</legend>
 <p id="pagp" style="margin:0 0 8px">Só pagas depois de ver o resultado. Preço fixo: <strong id="preco"></strong> (todos os documentos incluídos).</p>
 <div id="dados"></div><div id="mkHorario" style="padding:10px;border-left:4px solid #2463a6;background:#eef5ff;margin:10px 0;font-size:.9rem"></div>
-<button class="wa" id="compv" type="button">Escolher comprovativo (foto ou PDF)</button>
+<a class="wa" id="compv" href="#" target="_blank" rel="noopener">Enviar comprovativo por WhatsApp</a>
 
 <details id="difv" class="hide"><summary style="cursor:pointer;font-weight:600;margin:10px 0">Ver a diferença entre pré-visualização e documento final</summary><img id="difimg" alt="Comparação entre a versão grátis e a paga" style="width:100%;border:1px solid var(--line);border-radius:6px"></details>
 <label for="pcomp" id="lpcomp" class="hide">Anexa o comprovativo (foto ou PDF)</label><input id="pcomp" class="hide" type="file" accept="image/*,application/pdf">
@@ -420,7 +420,7 @@ async function checar(c){try{var b=await crypto.subtle.digest('SHA-256',new Text
 async function pagoOk(){if(MODO==='honra')return cred()>0;if(MODO==='codigo'){var c=lerCod();return c?await checar(c):false}return true}
 function gratisLivre(){if(!PAGAMENTO.primeiroGratis||MODO==='livre')return false;try{return localStorage.getItem('mk_gratis')!=='1'}catch(e){return true}}
 async function liberado(){if(MODO==='livre')return true;if(await pagoOk())return true;return gratisLivre()}
-function atualizaWa(){var P=PAGAMENTO;if(!P.whatsapp||MODO!=='honra')return;$('compv').dataset.whatsapp=P.whatsapp}
+function atualizaWa(){var P=PAGAMENTO;if(!P.whatsapp||MODO!=='honra')return;$('compv').href='https://wa.me/'+P.whatsapp+'?text='+encodeURIComponent('Olá! Quero enviar o comprovativo do pagamento do Mukanda. Serviço: '+(V[cur][0]||cur)+'. Valor: '+precoAtual()+'. Nome: '+v('pnome')+'. Referência Mukanda: '+REF+(PARC?'. Parceiro: '+PARC:'')+'. Vou anexar o comprovativo nesta conversa.')}
 function dicas(){var a=[],t=ULTIMO,box=$('dicas');if(!box)return;
  if(t==='gcv'){if(!v('tel'))a.push('Acrescenta um telefone: muitas empresas ligam para marcar a entrevista.');if(!v('email'))a.push('Acrescenta um email.');else if(/\d{4,}|__|\.\.|gata|lindo|princesa|boy|girl/i.test(v('email').split('@')[0]))a.push('O teu email parece informal. Prefere nome.apelido@...');
   if(!v('res'))a.push('Escreve um resumo de 2 ou 3 frases sobre ti.');else if(v('res').length>600)a.push('O resumo está longo. 2 ou 3 frases chegam.');
@@ -458,10 +458,10 @@ var BALCAO=false;try{BALCAO=new URLSearchParams(location.search).has('balcao')}c
 function CS(){return BALCAO?sessionStorage:localStorage}
 function ST(){try{return(!BALCAO&&localStorage.getItem('mk_guardar')==='1')?localStorage:sessionStorage}catch(e){return sessionStorage}}
 function cred(){try{return +CS().getItem('mk_cred_'+cur)||0}catch(e){return 0}}function setCred(n){try{CS().setItem('mk_cred_'+cur,String(n))}catch(e){}}var REF=(function(){var r='';try{r=sessionStorage.getItem('mk_ref')||''}catch(e){}if(!r){r='MK-'+Math.floor(1000+Math.random()*9000);try{sessionStorage.setItem('mk_ref',r)}catch(e){}}return r})();var ULTIMO='';var MODO=PAGAMENTO.modo||(PAGAMENTO.obrigatorio?'codigo':'livre');var AV=/FBAN|FBAV|FB_IAB|Instagram|TikTok|musical_ly|Snapchat|Line\//i.test(navigator.userAgent)?' Se não descarregou, abre o site no Chrome (menu ⋮ > Abrir no navegador).':'';var pago=false,apoio=false,cur='inicio',emPrev=false,PEND=null;function sync(){$('pagar').classList.toggle('hide',!emPrev||(pago&&!apoio))}function pintar(ok){pago=ok;sync()}
-(function(){var P=PAGAMENTO;if(MODO==='honra'){$('pagp').innerHTML='A pré-visualização é gratuita. O documento final só é disponibilizado após confirmação manual do pagamento. Preço <strong id="preco"></strong> (2 documentos por pagamento). 1) Faz a transferência e escreve a referência <strong id="ref"></strong> na descrição. 2) Escreve o teu nome. '+(P.exigirComprovativo?'3) Faz o pagamento por Unitel Money e envia a fotografia do comprovativo pelo WhatsApp.':'3) Toca em "Já paguei" e envia o comprovativo por WhatsApp.')+'';$('ref').textContent=REF;$('pagar').querySelector('legend').textContent='Documento final';$('lpnome').classList.remove('hide');$('lptelefone').classList.remove('hide');$('ptelefone').classList.remove('hide');$('lpcomp').classList.add('hide');$('pcomp').classList.add('hide');$('difv').classList.remove('hide');$('difv').addEventListener('toggle',function(){if(this.open&&!$('difimg').getAttribute('src'))$('difimg').src='comparacao.jpg'});$('pnome').classList.remove('hide');$('origemWrap').classList.remove('hide');$('dadosTransacao').classList.remove('hide');$('aviso2').classList.remove('hide');document.querySelector('label[for=cod]').textContent='Tens um código pré-pago (de um agente ou do balcão)?';$('jpago').classList.add('hide')}if(MODO==='livre'){$('pagp').innerHTML='Gostaste? Ajuda o Mukanda a crescer com <strong id="preco"></strong> por transferência e envia o comprovativo por WhatsApp. Obrigado!';$('pagar').querySelector('legend').textContent='Ajuda o Mukanda';$('cod').parentNode.style.display='none';document.querySelector('label[for=cod]').style.display='none';$('prev').querySelector('p').innerHTML='Vê se está bom e descarrega o teu PDF. Para mudar algo, toca em Alterar, ajusta e vê de novo.'}$('preco').textContent=P.preco;var d=$('dados');
+(function(){var P=PAGAMENTO;if(MODO==='honra'){$('pagp').innerHTML='A pré-visualização é gratuita. O documento final só é disponibilizado após confirmação manual do pagamento. Preço <strong id="preco"></strong> (2 documentos por pagamento). 1) Faz a transferência e escreve a referência <strong id="ref"></strong> na descrição. 2) Escreve o teu nome. '+(P.exigirComprovativo?'3) Faz o pagamento por Unitel Money e envia a fotografia do comprovativo pelo WhatsApp.':'3) Toca em "Já paguei" e envia o comprovativo por WhatsApp.')+'';$('ref').textContent=REF;$('pagar').querySelector('legend').textContent='Documento final';$('lpnome').classList.remove('hide');$('lptelefone').classList.remove('hide');$('ptelefone').classList.remove('hide');$('lpcomp').classList.add('hide');$('pcomp').classList.add('hide');$('difv').classList.remove('hide');$('difv').addEventListener('toggle',function(){if(this.open&&!$('difimg').getAttribute('src'))$('difimg').src='comparacao.jpg'});$('pnome').classList.remove('hide');$('origemWrap').classList.remove('hide');$('dadosTransacao').classList.remove('hide');$('aviso2').classList.remove('hide');document.querySelector('label[for=cod]').textContent='Tens um código pré-pago (de um agente ou do balcão)?';$('jpago').classList.remove('hide')}if(MODO==='livre'){$('pagp').innerHTML='Gostaste? Ajuda o Mukanda a crescer com <strong id="preco"></strong> por transferência e envia o comprovativo por WhatsApp. Obrigado!';$('pagar').querySelector('legend').textContent='Ajuda o Mukanda';$('cod').parentNode.style.display='none';document.querySelector('label[for=cod]').style.display='none';$('prev').querySelector('p').innerHTML='Vê se está bom e descarrega o teu PDF. Para mudar algo, toca em Alterar, ajusta e vê de novo.'}$('preco').textContent=P.preco;var d=$('dados');
  if(P.nib||P.iban){d.innerHTML='';[['Banco',P.banco],['NIB',P.nib],['IBAN',P.iban],['Titular',P.titular]].forEach(function(x){if(x[1]){var p=document.createElement('p');p.style.margin='2px 0';p.textContent=x[0]+': '+x[1];d.appendChild(p)}});if(P.nib){var cb=document.createElement('button');cb.type='button';cb.className='add';cb.style.margin='6px 0';cb.textContent='Copiar NIB';cb.onclick=function(){var ok=function(){$('msg').textContent='NIB copiado.'};try{navigator.clipboard.writeText(P.nib).then(ok,function(){})}catch(e){var t=document.createElement('textarea');t.value=P.nib;document.body.appendChild(t);t.select();try{document.execCommand('copy');ok()}catch(_){}t.remove()}};d.appendChild(cb)}}
  else{d.innerHTML='';var pm=document.createElement('p');pm.style.margin='2px 0';pm.innerHTML='<strong>Unitel Money:</strong> '+(PAGAMENTO.unitelMoney||'947 463 471');d.appendChild(pm);var note=document.createElement('p');note.style.margin='6px 0';note.textContent='Depois de pagar, envia a fotografia do comprovativo pelo WhatsApp.';d.appendChild(note);$('jpago').disabled=!P.whatsapp;$('jpago').textContent='Enviar comprovativo pelo WhatsApp';}
- $('compv').dataset.whatsapp=P.whatsapp||'';
+ $('compv').href=P.whatsapp?'https://wa.me/'+P.whatsapp+'?text='+encodeURIComponent('Olá! Paguei o Mukanda. Segue o comprovativo.'):'#';
  if(!P.whatsapp)$('compv').classList.add('hide')})();
 $('vcod').onclick=async function(){var c=v('cod').toUpperCase();if(!c)return;
  if(await checar(c)){try{sessionStorage.setItem('mk_code',c)}catch(e){}pintar(true);if(PEND){saveDoc(PEND.p,PEND.nome);$('msg').textContent='Código aceite. PDF descarregado.'+AV}else $('msg').textContent='Código aceite. Já podes descarregar.'}else $('msg').textContent='Código inválido. Confirma com quem te enviou.'};
@@ -706,7 +706,7 @@ $('palt').onclick=function(){route(cur);if(history.state&&history.state.p){try{h
 async function provaOK(){var f=$('pcomp').files&&$('pcomp').files[0];
  if(!f)return 'Anexa o comprovativo (foto ou PDF) para continuar.';
  if(!/^image\//.test(f.type)&&f.type!=='application/pdf')return 'O ficheiro tem de ser uma foto ou um PDF.';
- if(f.size<1000)return 'O ficheiro é pequeno demais para ser um comprovativo.';
+ if(f.size<15000)return 'O ficheiro é pequeno demais para ser um comprovativo.';
  if(f.size>15000000)return 'O ficheiro é grande demais (máximo 15 MB).';
  if(/^image\//.test(f.type)){var ok=await new Promise(function(r){var im=new Image(),u=URL.createObjectURL(f);im.onload=function(){URL.revokeObjectURL(u);r(im.width>=300&&im.height>=300)};im.onerror=function(){URL.revokeObjectURL(u);r(false)};im.src=u});if(!ok)return 'A imagem não parece válida ou tem resolução muito baixa.'}
  var hx='';try{var b=await f.arrayBuffer();hx=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b))).map(function(n){return n.toString(16).padStart(2,'0')}).join('')}catch(e){return 'Não foi possível analisar o ficheiro neste aparelho.'}
@@ -739,38 +739,13 @@ function mkRecuperar(){mkLerDocumento().then(function(r){if(!r){$('mkRecInfo').t
 
 function consultarEstadoPagamento(){var t=ticketAtual();if(!t)return Promise.resolve({status:'',downloads_remaining:0});return apiPedido('GET','/api/pagamentos/'+encodeURIComponent(t)).then(function(r){return {status:r.status,downloads_remaining:Number(r.downloads_remaining)||0}}).catch(function(){return {status:'INDISPONIVEL',downloads_remaining:0}})}
 function consumirDownload(){var t=ticketAtual();if(!t)return Promise.reject(new Error('Não existe pedido de pagamento neste aparelho.'));return apiPedido('POST','/api/pagamentos/'+encodeURIComponent(t)+'/usar',{})}
-$('compv').addEventListener('click',function(){
- if(!PAGAMENTO.whatsapp){$('msg').textContent='O WhatsApp comercial ainda não está configurado.';return}
- $('pcomp').click();
-});
-$('pcomp').addEventListener('change',function(){
- var f=this.files&&this.files[0];
- if(!f){$('jpago').classList.add('hide');return}
- if((!/^image\//.test(f.type)&&f.type!=='application/pdf')||f.size>15000000){$('msg').textContent='Escolhe uma fotografia ou um PDF até 15 MB.';this.value='';$('jpago').classList.add('hide');return}
- $('jpago').textContent='Enviar ficheiro pelo WhatsApp';$('jpago').classList.remove('hide');$('msg').textContent='Comprovativo seleccionado: '+f.name;
-});
 $('jpago').onclick=function(){
  if(!v('pnome')){$('msg').textContent='Escreve o teu nome antes de continuar.';$('pnome').focus();return}
- var file=$('pcomp').files&&$('pcomp').files[0];
- if(!file){$('msg').textContent='Escolhe primeiro a fotografia ou o PDF do comprovativo.';$('pcomp').click();return}
- if(!/^image\//.test(file.type)&&file.type!=='application/pdf'){$('msg').textContent='O ficheiro tem de ser uma fotografia ou um PDF.';return}
- if(file.size<1000||file.size>15000000){$('msg').textContent='O ficheiro deve ter entre 1 KB e 15 MB.';return}
+ if(!PAGAMENTO.whatsapp){$('msg').textContent='O WhatsApp comercial ainda não está configurado.';return}
  var valor=parseInt(String(precoAtual()).replace(/\D/g,''),10)||0;
  var payload={nome:v('pnome'),telefone:v('ptelefone'),servico:(V[cur][0]||cur),valor_kz:valor,parceiro:PARC||'',origem:v('origem'),referencia_mukanda:REF,referencia_transacao:v('pref')};
- var msg='Olá! Segue o comprovativo do pagamento do Mukanda. Serviço: '+payload.servico+'. Valor: '+valor+' Kz. Nome: '+payload.nome+'. Referência Mukanda: '+REF+(PARC?'. Parceiro: '+PARC:'')+(payload.referencia_transacao?'. Referência da transação: '+payload.referencia_transacao:'')+'. Por favor, confirma a recepção.';
- $('jpago').disabled=true;$('msg').textContent='A preparar o envio do comprovativo…';
- if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
-   // Chamar a partilha directamente no gesto do utilizador para o Android aceitar o anexo.
-   var partilha;try{partilha=navigator.share({files:[file],title:'Comprovativo Mukanda',text:msg})}catch(e){partilha=Promise.reject(e)}
-   partilha.then(function(){
-     $('msg').textContent='Ficheiro partilhado. A registar o pedido…';
-     return apiPedido('POST','/api/pagamentos',payload).then(function(r){guardarTicket(r.ticket);mkLerDocumento().then(function(d){if(d)return mkGuardarDocumento(d.blob,d.nome,r.ticket)}).catch(function(){});$('msg').textContent='Pedido registado: '+r.ticket+'. Aguarda a confirmação manual do Mukanda.'});
-   }).catch(function(e){$('msg').textContent=(e&&e.name==='AbortError')?'Envio cancelado. O pedido não foi registado.':'Não foi possível partilhar o ficheiro. Tenta novamente ou usa a opção manual do WhatsApp.'}).finally(function(){$('jpago').disabled=false});
-   return;
- }
- // Em navegadores sem partilha de ficheiros, abre o chat e pede ao cliente que anexe manualmente o ficheiro.
- var waWin=window.open('about:blank','_blank');
- apiPedido('POST','/api/pagamentos',payload).then(function(r){guardarTicket(r.ticket);var texto=msg+' Pedido Mukanda: '+r.ticket+'. Anexa agora o ficheiro seleccionado nesta conversa.';var url='https://wa.me/'+PAGAMENTO.whatsapp+'?text='+encodeURIComponent(texto);if(waWin)waWin.location=url;$('msg').textContent='Pedido registado: '+r.ticket+'. No WhatsApp, anexa a fotografia ou PDF seleccionado e envia.';mkLerDocumento().then(function(d){if(d)return mkGuardarDocumento(d.blob,d.nome,r.ticket)}).catch(function(){})}).catch(function(e){if(waWin)waWin.close();$('msg').textContent=e.message}).finally(function(){$('jpago').disabled=false});
+ $('jpago').disabled=true;$('msg').textContent='A registar o teu pedido de pagamento…';var waWin=window.open('about:blank','_blank');
+ apiPedido('POST','/api/pagamentos',payload).then(function(r){guardarTicket(r.ticket);mkLerDocumento().then(function(d){if(d)return mkGuardarDocumento(d.blob,d.nome,r.ticket)}).catch(function(){});var msg='Olá! Fiz o pagamento do Mukanda. Pedido: '+r.ticket+'. Serviço: '+payload.servico+'. Valor: '+valor+' Kz. Nome: '+payload.nome+'. Referência Mukanda: '+REF+(PARC?'. Parceiro: '+PARC:'')+(payload.referencia_transacao?'. Referência da transação: '+payload.referencia_transacao:'')+'. Segue o comprovativo em anexo.';if(waWin){waWin.location='https://wa.me/'+PAGAMENTO.whatsapp+'?text='+encodeURIComponent(msg)}else{$('msg').textContent='Pedido registado. Abre o WhatsApp e envia o comprovativo com o código '+r.ticket+'.'}$('msg').textContent='Pedido registado: '+r.ticket+'. Envia o comprovativo no WhatsApp. Depois volta aqui e toca em “Verificar pagamento”.'}).catch(function(e){if(waWin)waWin.close();$('msg').textContent=e.message}).finally(function(){$('jpago').disabled=false});
 };
 var checkBtn=document.getElementById('mkCheckPayment');if(!checkBtn){checkBtn=document.createElement('button');checkBtn.type='button';checkBtn.id='mkCheckPayment';checkBtn.className='add';checkBtn.style.marginTop='8px';checkBtn.textContent='Verificar pagamento';$('jpago').parentNode.insertBefore(checkBtn,$('jpago').nextSibling)}checkBtn.classList.toggle('hide',MODO!=='honra');
 
