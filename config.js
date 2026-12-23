@@ -8,7 +8,7 @@ var PAGAMENTO = {
   precos: { escola: '300 Kz', fotos: '300 Kz', salario: '300 Kz' },   // preços por serviço (cv, documentos, escola); o que não estiver aqui usa o preço padrão
   primeiroGratis: false,  // não oferecer documentos finais gratuitos
   canal: '',   // endereço do teu Canal de WhatsApp (ex: https://whatsapp.com/channel/...). Vazio = não aparece
-  modo: 'honra',   // pré-visualização gratuita; PDF final apenas após código pré-pago entregue manualmente depois da confirmação do pagamento
+  modo: 'honra',   // pré-visualização gratuita; PDF final após código de libertação enviado pela equipa depois da confirmação do pagamento
   banco: 'BFA',            // ex: BAI
   nib: '000600003840991930117',   // Configurar apenas quando houver autorização para publicar os dados de recebimento
   iban: '',             // IBAN da conta que vai receber (ex: AO06 0000 0000 0000 0000 0000 0)
