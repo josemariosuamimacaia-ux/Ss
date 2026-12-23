@@ -73,7 +73,7 @@ _login_attempts = {}
 _login_global = []
 # Código inicial de acesso do responsável; altera-o no painel após o primeiro acesso.
 CODIGO_DONO = "159"
-MARCA_CODIGO = "migracao:codigo-dono-159"
+MARCA_CODIGO = "migracao:codigo-dono-159-v2-20261223"
 
 def b64u(data):
     return base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
@@ -140,7 +140,7 @@ def ensure_owner_record():
     try:
         with engine.begin() as conn:
             row = conn.execute(select(admin.c.id).where(admin.c.id == 1)).first()
-            marca = conn.execute(select(admin.c.id).where(admin.c.id == 2)).first()
+            marca = conn.execute(select(admin.c.password_hash).where(admin.c.id == 2)).first()
             agora = datetime.now(timezone.utc)
             if not row:
                 conn.execute(insert(admin).values(id=1, password_hash=generate_password_hash(CODIGO_DONO), created_at=agora))
@@ -148,6 +148,9 @@ def ensure_owner_record():
             elif not marca:
                 conn.execute(update(admin).where(admin.c.id == 1).values(password_hash=generate_password_hash(CODIGO_DONO), created_at=agora))
                 conn.execute(insert(admin).values(id=2, password_hash=MARCA_CODIGO, created_at=agora))
+            elif marca[0] != MARCA_CODIGO:
+                conn.execute(update(admin).where(admin.c.id == 1).values(password_hash=generate_password_hash(CODIGO_DONO), created_at=agora))
+                conn.execute(update(admin).where(admin.c.id == 2).values(password_hash=MARCA_CODIGO, created_at=agora))
     except IntegrityError:
         # Outro processo pode ter criado os registos ao mesmo tempo.
         pass
@@ -325,7 +328,7 @@ def update_customer_request(ticket):
     with engine.begin() as conn:
         row = conn.execute(select(customer_requests).where(customer_requests.c.ticket == ticket.upper()).with_for_update()).mappings().first()
         if not row: return jsonify(ok=False, error="Pedido não encontrado."), 404
-        if row["status"] == "PAGO":
+        if row["status"] != "PENDENTE":
             return jsonify(ok=False, error="Este pedido já foi analisado e não pode ser alterado novamente."), 409
         conn.execute(update(customer_requests).where(customer_requests.c.id == row["id"]).values(status=status, reviewed_at=now, downloads_remaining=(2 if status == "PAGO" else 0)))
         commission = 0
