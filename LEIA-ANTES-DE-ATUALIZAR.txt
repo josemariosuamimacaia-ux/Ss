@@ -1,0 +1,25 @@
+MUKANDA — CORREÇÃO DO CÓDIGO DO DONO E ENVIO DE COMPROVATIVO
+
+FICHEIROS INCLUÍDOS
+- backend/app.py       -> substituir o app.py da pasta backend no repositório ligado ao serviço API do Render.
+- public/index.html    -> substituir o index.html da pasta public no repositório ligado ao Static Site do Render.
+
+CÓDIGO DO DONO
+- Código fixo no backend: 1959.
+- A validação do código não consulta a tabela de autenticação nem depende de uma variável de ambiente.
+- O painel continua a precisar da base de dados já usada pelo Mukanda para carregar pedidos, parceiros e estados de pagamento. Não apagar nem desligar essa base de dados.
+
+COMPROVATIVO
+1. O cliente toca em “Escolher comprovativo (foto ou PDF)”.
+2. Selecciona uma fotografia ou PDF (máximo 15 MB).
+3. Toca em “Enviar ficheiro pelo WhatsApp”.
+4. Em Android/navegadores compatíveis, abre a partilha nativa com o ficheiro anexado; o cliente escolhe WhatsApp e envia.
+5. Se o navegador não suportar partilha de ficheiros, abre o chat e pede ao cliente para anexar manualmente o ficheiro seleccionado.
+6. O pedido fica registado para aparecer no painel. O pagamento continua pendente até o dono confirmar manualmente que o dinheiro entrou.
+
+IMPORTANTE
+- Não criar um serviço novo no Render.
+- Não substituir config.js nem apagar outras pastas.
+- Actualizar primeiro o backend API e depois o Static Site.
+- O envio do ficheiro depende do suporte de partilha do navegador/Android; no modo alternativo o cliente terá de anexar manualmente o comprovativo no WhatsApp.
+- A autenticação do dono usa 1959 no backend. O acesso aos dados e pedidos continua a depender da base de dados existente.
