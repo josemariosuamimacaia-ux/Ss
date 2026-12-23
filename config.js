@@ -9,10 +9,10 @@ var PAGAMENTO = {
   primeiroGratis: false,  // não oferecer documentos finais gratuitos
   canal: '',   // endereço do teu Canal de WhatsApp (ex: https://whatsapp.com/channel/...). Vazio = não aparece
   modo: 'honra',   // pré-visualização gratuita; PDF final apenas após código pré-pago entregue manualmente depois da confirmação do pagamento
-  banco: 'BAI',            // transferência bancária BAI
-  nib: '',   // Configurar apenas quando houver autorização para publicar os dados de recebimento
+  banco: 'BFA',            // ex: BAI
+  nib: '000600003840991930117',   // Configurar apenas quando houver autorização para publicar os dados de recebimento
   iban: '',             // IBAN da conta que vai receber (ex: AO06 0000 0000 0000 0000 0000 0)
-  titular: '',          // Não publicar dados do titular sem autorização
+  titular: 'Manuel Mário de Matos',          // Não publicar dados do titular sem autorização
   codigos: [
     '3d53d6c289409a6da0e9575ca3fde1d9770a4c321103561d2fa0b36dbf8c1062',
     '9e5790b9c2bd0127c98472a27c1dc57eddb798c1bfd2cad30193c4486b20ba71',

@@ -244,9 +244,11 @@ def authorize_customer_document(ticket):
     now = datetime.now(timezone.utc)
     expires = datetime.fromtimestamp(now.timestamp() + 5 * 60, timezone.utc)
     with engine.begin() as conn:
-        exists = conn.execute(select(customer_requests.c.id).where(customer_requests.c.ticket == ticket)).first()
-        if not exists:
+        request_row = conn.execute(select(customer_requests.c.status).where(customer_requests.c.ticket == ticket)).first()
+        if not request_row:
             return jsonify(ok=False, error="Pedido não encontrado. Envia primeiro o comprovativo pelo botão do Mukanda."), 404
+        if str(request_row[0]).upper() != "PAGO":
+            return jsonify(ok=False, error="O pagamento deste pedido ainda não foi confirmado pela equipa Mukanda."), 403
         prior = conn.execute(select(customer_authorizations.c.expires_at, customer_authorizations.c.used_at).where(customer_authorizations.c.ticket == ticket)).first()
         if prior:
             if prior.used_at is not None:
