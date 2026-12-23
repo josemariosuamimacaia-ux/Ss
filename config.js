@@ -9,7 +9,7 @@ var PAGAMENTO = {
   primeiroGratis: false,  // não oferecer documentos finais gratuitos
   canal: '',   // endereço do teu Canal de WhatsApp (ex: https://whatsapp.com/channel/...). Vazio = não aparece
   modo: 'honra',   // pré-visualização gratuita; PDF final apenas após código pré-pago entregue manualmente depois da confirmação do pagamento
-  banco: 'BFA',            // ex: BAI
+  banco: 'BAI',            // transferência bancária BAI
   nib: '',   // Configurar apenas quando houver autorização para publicar os dados de recebimento
   iban: '',             // IBAN da conta que vai receber (ex: AO06 0000 0000 0000 0000 0000 0)
   titular: '',          // Não publicar dados do titular sem autorização
