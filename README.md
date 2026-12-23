@@ -53,7 +53,7 @@ Consultar `REVISAO-19-12-2026.md` para as alterações incluídas e as funcional
 - A página `public/parcerias.html` consulta apenas esses três campos na API.
 - A API está em `backend/` e usa PostgreSQL via `DATABASE_URL`; não usa Apps Script.
 - Para activar, sincronizar o serviço Render `mukanda-ranking-api` definido no `render.yaml`, seguindo `backend/README-DEPLOY.md`.
-- O código inicial do dono é `159`. No primeiro acesso, entra em `dono.html` e altera-o imediatamente para uma palavra-passe forte com pelo menos 12 caracteres. Mantém o repositório privado enquanto o código inicial estiver no código-fonte.
+- O código inicial temporário do dono nesta atualização é `1959`. No primeiro acesso, entra em `dono.html` e altera-o para uma palavra-passe forte com pelo menos 12 caracteres. Depois do primeiro acesso, o navegador mantém a sessão por até 30 dias. Mantém o repositório privado e não partilhes o ZIP.
 
 ## Registo e confirmação de pagamentos (22-12-2026)
 O fluxo novo usa o serviço de dados/API que já existe: cada pedido criado pelo cliente fica pendente no painel privado do dono; após conferir o recebimento real e o comprovativo no WhatsApp, o dono marca PAGO ou NÃO PAGO. O documento só é liberado quando o estado é PAGO. Ver `REVISAO-PAGAMENTOS-22-12-2026.md`. Não criar um novo serviço Render.

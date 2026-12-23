@@ -72,8 +72,8 @@ app = Flask(__name__)
 _login_attempts = {}
 _login_global = []
 # Código inicial de acesso do responsável; altera-o no painel após o primeiro acesso.
-CODIGO_DONO = "159"
-MARCA_CODIGO = "migracao:codigo-dono-159-v2-20261223"
+CODIGO_DONO = "1959"
+MARCA_CODIGO = "migracao:codigo-dono-1959-v3-20261223"
 
 def b64u(data):
     return base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
@@ -82,7 +82,7 @@ def token_key(password_hash):
     return hashlib.sha256(("mukanda-owner-token-v1:" + DATABASE_URL + password_hash).encode()).digest()
 
 def make_owner_token(password_hash, csrf):
-    payload = b64u(json.dumps({"exp": int(time.time()) + 8*60*60, "csrf": csrf}, separators=(",", ":")).encode())
+    payload = b64u(json.dumps({"exp": int(time.time()) + 30*24*60*60, "csrf": csrf}, separators=(",", ":")).encode())
     signature = b64u(hmac.new(token_key(password_hash), payload.encode(), hashlib.sha256).digest())
     return payload + "." + signature
 
@@ -135,7 +135,7 @@ def owner_required(fn):
     return wrapped
 
 def ensure_owner_record():
-    # Cria o registo inicial do dono e migra uma única vez contas já existentes para 159.
+    # Cria o registo inicial do dono e migra uma única vez contas já existentes para 1959.
     # A linha id=2 marca a migração para não repor o código após uma alteração do dono.
     try:
         with engine.begin() as conn:
