@@ -8,11 +8,11 @@ var PAGAMENTO = {
   precos: { escola: '300 Kz', fotos: '300 Kz', salario: '300 Kz' },   // preços por serviço (cv, documentos, escola); o que não estiver aqui usa o preço padrão
   primeiroGratis: false,  // não oferecer documentos finais gratuitos
   canal: '',   // endereço do teu Canal de WhatsApp (ex: https://whatsapp.com/channel/...). Vazio = não aparece
-  modo: 'honra',   // pré-visualização gratuita; PDF final após código de libertação enviado pela equipa depois da confirmação do pagamento
-  banco: 'BFA',            // ex: BAI
-  nib: '000600003840991930117',   // Configurar apenas quando houver autorização para publicar os dados de recebimento
-  iban: '',             // IBAN da conta que vai receber (ex: AO06 0000 0000 0000 0000 0000 0)
-  titular: 'Manuel Mário de Matos',          // Não publicar dados do titular sem autorização
+  modo: 'honra',   // pré-visualização gratuita; PDF final apenas após código pré-pago entregue manualmente depois da confirmação do pagamento
+  banco: 'BAI',            // transferência bancária BAI
+  nib: '',   // Configurar apenas quando houver autorização para publicar os dados de recebimento
+  iban: 'AO06 0006 0000 1189 1917 3019 0',             // IBAN da conta que vai receber (ex: AO06 0000 0000 0000 0000 0000 0)
+  titular: '',          // Não publicar dados do titular sem autorização
   codigos: [
     '3d53d6c289409a6da0e9575ca3fde1d9770a4c321103561d2fa0b36dbf8c1062',
     '9e5790b9c2bd0127c98472a27c1dc57eddb798c1bfd2cad30193c4486b20ba71',
@@ -26,7 +26,7 @@ var PAGAMENTO = {
     '266a3f4148b479cb219beeb7f17fd1df08612c12f81e64b3f8cc2a27d560367e'
   ],          // hashes dos códigos válidos (gere com gerar-codigos.html)
   whatsapp: '244947463471', // WhatsApp comercial Mukanda
-  unitelMoney: '947 463 471' // Número de recebimento Unitel Money
+  unitelMoney: '929 959 951' // Número de recebimento Unitel Money
 };
 
 // Tabela de IRT do Grupo A (trabalhadores por conta de outrem), Lei n.º 14/25, de 30 de Dezembro (OGE 2026).
